@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project BRIDGE | GEMS Global Innovation Challenge 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Controls: Progress & Day/Night Switch -->
+  <header class="hud">
+    <div class="hud-left">
+      <span class="brand-pill">PROJECT BRIDGE • GIC 2026</span>
+      <span class="step-indicator" id="stepIndicator">Step 1 of 10</span>
+    </div>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle Day and Night Atmosphere">
+      <span class="toggle-icon" id="themeIcon">🌙</span>
+      <span class="toggle-text" id="themeLabel">Night Woods</span>
+    </button>
+  </header>
+
+  <!-- Atmospheric Parallax Background (PNG Placeholders Only) -->
+  <div class="atmosphere" id="atmosphere">
+    <!-- NIGHT LAYER: Trees -->
+    <div class="scenery-layer night-layer" id="nightLayer">
+      <img src="assets/trees-far.png" alt="Far Trees Layer (Upload assets/trees-far.png)" class="parallax-img layer-far" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/trees-mid.png" alt="Midground Trees Layer (Upload assets/trees-mid.png)" class="parallax-img layer-mid" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/trees-near.png" alt="Foreground Trees Layer (Upload assets/trees-near.png)" class="parallax-img layer-near" onerror="this.classList.add('missing-asset')" />
+    </div>
+
+    <!-- DAY LAYER: Translucent Clouds -->
+    <div class="scenery-layer day-layer" id="dayLayer">
+      <img src="assets/clouds-far.png" alt="Far Clouds Layer (Upload assets/clouds-far.png)" class="parallax-img layer-far cloud-drift-slow" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/clouds-mid.png" alt="Mid Clouds Layer (Upload assets/clouds-mid.png)" class="parallax-img layer-mid cloud-drift-med" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/clouds-near.png" alt="Foreground Translucent Clouds (Upload assets/clouds-near.png)" class="parallax-img layer-near cloud-drift-fast" onerror="this.classList.add('missing-asset')" />
+    </div>
+  </div>
+
+  <!-- Scroll-Locked Stage Container -->
+  <main class="stage-viewport" id="stageViewport">
+
+    <!-- SLIDE 1: ARRIVAL -->
+    <section class="slide active" data-slide="1">
+      <div class="glass-card glass-center">
+        <div class="eyebrow">GEMS Global Innovation Challenge 2026 • New Millennium School</div>
+        <h1 class="hero-title">PROJECT BRIDGE</h1>
+        <p class="hero-subtitle">“Bridging the gap between farmers and weather.”</p>
+        <p class="innovators">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong></p>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-lg" onclick="goToSlide(2)">Start Journey →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: CASE STUDY 1 — NORTHERN GHANA -->
+    <section class="slide" data-slide="2">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/ghana-farmer.png">
+            <img src="assets/ghana-farmer.png" alt="Northern Ghana Farmer Case Study" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/ghana-farmer.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-warn">Real-World Evidence • Northern Ghana</span>
+          <h2>The Timing of Fertilizer Became a Gamble</h2>
+          <p class="lead-text">
+            Smallholder farmers in northern Ghana applied costly fertilizer to their crops—only for unexpected heavy rain to wash it away hours later.
+          </p>
+          <p class="body-text">
+            During dry spells, the opposite happened: farmers could not apply fertilizer when crops needed it most because the rain stopped completely.
+          </p>
+          <div class="stat-banner">
+            <div class="stat-num">6 → 2</div>
+            <div class="stat-desc">Bags per acre: One farmer’s expected harvest collapsed by <strong>67% in a single season</strong>.</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(1)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(3)">Next: Zimbabwe Case →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CASE STUDY 2 — ZIMBABWE -->
+    <section class="slide" data-slide="3">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/zimbabwe-flood.png">
+            <img src="assets/zimbabwe-flood.png" alt="Zimbabwe Drought and Flooding" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/zimbabwe-flood.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-warn">Real-World Evidence • Zimbabwe (World Bank)</span>
+          <h2>One Year Severe Drought. The Next Year Record Rain.</h2>
+          <p class="lead-text">
+            Climate change is making weather wildly unpredictable. The crisis isn’t just too little rain—it is not knowing what the next part of the season will bring.
+          </p>
+          <div class="stat-row">
+            <div class="stat-box">
+              <span class="stat-big">34%</span>
+              <span class="stat-label">of total crop losses were caused primarily by flooding</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-big">48%</span>
+              <span class="stat-label">of partial crop losses came from waterlogged fields</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(2)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(4)">Next: The Core Problem →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ESTABLISHED PROBLEM -->
+    <section class="slide" data-slide="4">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/problem-field.png">
+            <img src="assets/problem-field.png" alt="Farm Decision Making Under Uncertainty" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/problem-field.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-danger">The Established Problem</span>
+          <h2>The Farm Is Where the Risk Occurs. The Data Isn’t There.</h2>
+          <p class="body-text">
+            Every season, smallholder farmers must make five high-stakes decisions blindly:
+          </p>
+          <ul class="clean-list">
+            <li><strong>When to plant</strong> &amp; <strong>when to irrigate</strong></li>
+            <li><strong>When to apply inputs</strong> (fertilizer) &amp; <strong>when to spray</strong></li>
+            <li><strong>When to protect a crop</strong> from sudden extremes</li>
+          </ul>
+          <p class="body-text">
+            Available weather data is geographically broad, hard to interpret without digital infrastructure, and disconnected from actual field conditions—leaving both farmers and their lending banks blind.
+          </p>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(3)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(5)">Next: Why Current Tech Fails →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: WHY TRADITIONAL SYSTEMS & SATELLITES FAIL -->
+    <section class="slide" data-slide="5">
+      <div class="glass-card glass-wide">
+        <span class="tag tag-danger">The Infrastructure &amp; Detection Gap</span>
+        <h2>Why Traditional Weather Systems Cannot Scale or Detect</h2>
+        <div class="two-col-grid">
+          <div class="info-panel">
+            <h3>1. Ground Stations Are Too Costly to Expand</h3>
+            <p class="body-text">
+              Covering agricultural land on a standard 40 km grid with WMO-grade automated stations ($15K/site) or short-range radar ($300K/site) is financially impossible:
+            </p>
+            <ul class="clean-list">
+              <li><strong>India (2,055 sites):</strong> ~$30.8M (WMO) to $616.5M (Radar)</li>
+              <li><strong>Africa (18,981 sites):</strong> ~$284.7M (WMO) to $5.69B (Radar)</li>
+              <li><strong>Global Land (93,088 sites):</strong> ~$1.40B to $27.93B</li>
+            </ul>
+          </div>
+          <div class="info-panel">
+            <h3>2. $400M Satellites Miss Field Reality</h3>
+            <p class="body-text">
+              Orbital satellites and 12 km simulations only see cloud tops—not what happens beneath crops:
+            </p>
+            <ul class="clean-list">
+              <li><strong>Cloud Guesswork:</strong> Thick white clouds on radar often drop zero rain on the village below.</li>
+              <li><strong>Missed Sudden Storms:</strong> Coarse grids miss localized downpours that wash away fertilizer.</li>
+              <li><strong>No Soil Data:</strong> Cannot measure soil moisture or low-lying frost pockets on a specific farm.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-ghost" onclick="goToSlide(4)">← Back</button>
+          <button class="btn btn-primary" onclick="goToSlide(6)">Discover Our Solution →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: OUR SOLUTION — PROJECT BRIDGE -->
+    <section class="slide" data-slide="6">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/bridge-station.png">
+            <img src="assets/bridge-station.png" alt="Project BRIDGE Solar Weather Station" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/bridge-station.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-success">Our Innovation</span>
+          <h2>You Don’t Need a $400M Satellite. You Need a $30 Sensor in the Soil.</h2>
+          <p class="lead-text">
+            Project BRIDGE is a compact, solar-powered micro-weather station placed directly on the farm.
+          </p>
+          <ul class="clean-list">
+            <li><strong>Real Ground Truth:</strong> Measures exact soil temperature, air humidity, pressure, wind speed, and lightning in real time.</li>
+            <li><strong>1-Minute Local Alerts:</strong> Warns farmers before sudden rain washes away fertilizer or wind ruins pesticide spraying.</li>
+            <li><strong>Built for Every Farmer:</strong> Displays simple, actionable warnings in multiple local languages with zero smartphone expertise required.</li>
+          </ul>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(5)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(7)">Next: Hardware &amp; Pricing →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: HARDWARE & PRICING BREAKDOWN -->
+    <section class="slide" data-slide="7">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/hardware-kit.png">
+            <img src="assets/hardware-kit.png" alt="Project BRIDGE Internal Hardware Components" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/hardware-kit.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-success">Engineering &amp; Unit Economics</span>
+          <h2>~$33 Mass-Produced. Modular &amp; Off-the-Shelf.</h2>
+          <p class="body-text">
+            Every sensor is proven, durable, and replaceable—delivering hyper-local precision at a fraction of commercial station costs:
+          </p>
+          <div class="parts-grid">
+            <div class="part-item"><span>Micro:bit Controller (Wi-Fi/BT)</span><strong>$19–$24</strong></div>
+            <div class="part-item"><span>Solar Power Panel</span><strong>$14.00</strong></div>
+            <div class="part-item"><span>Anemometer (Wind Speed)</span><strong>$3.00</strong></div>
+            <div class="part-item"><span>Lightning Proximity Sensor</span><strong>$3.00</strong></div>
+            <div class="part-item"><span>DS18B20 Soil Temp Probe</span><strong>$3.00</strong></div>
+            <div class="part-item"><span>BMP280 Pressure Sensor</span><strong>$1.50</strong></div>
+            <div class="part-item"><span>DHT11 Air Humidity Sensor</span><strong>$0.80</strong></div>
+            <div class="part-item highlight-part"><span>At-Scale Production Target</span><strong>~$33 Total</strong></div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(6)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(8)">Next: How It Helps →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: WORKFLOW & IMPACT -->
+    <section class="slide" data-slide="8">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/workflow-impact.png">
+            <img src="assets/workflow-impact.png" alt="BRIDGE Workflow and Farmer Impact" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/workflow-impact.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-success">Workflow &amp; Field Impact</span>
+          <h2>Turning Raw Sensor Data Into Daily Action</h2>
+          <div class="impact-grid">
+            <div class="impact-box">
+              <strong>1. Know Before You Act</strong>
+              <p>Continuous monitoring eliminates guesswork before weather turns extreme.</p>
+            </div>
+            <div class="impact-box">
+              <strong>2. Better Farm Decisions</strong>
+              <p>Translates numbers into clear advice: when to plant, irrigate, or delay fertilizer.</p>
+            </div>
+            <div class="impact-box">
+              <strong>3. Improve Farm Returns</strong>
+              <p>Less wasted fertilizer and higher yields protect every seasonal loan.</p>
+            </div>
+            <div class="impact-box">
+              <strong>4. Reduce Crop Losses</strong>
+              <p>Early warnings for storms, heat, and dry soil give time to protect crops.</p>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost" onclick="goToSlide(7)">← Back</button>
+            <button class="btn btn-primary" onclick="goToSlide(9)">Continue to Trust Check →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: THE TRUST CHECKPOINT -->
+    <section class="slide" data-slide="9">
+      <div class="glass-card glass-center">
+        <span class="tag tag-info">GEMS Global Innovation Challenge • Live Poll</span>
+        <h2>Do You Trust That Project BRIDGE Will Work?</h2>
+        <p class="lead-text">
+          Based on the problem, sensor hardware, and field workflow you just explored—do you believe Project BRIDGE can reliably help smallholder farmers in the real world?
+        </p>
+
+        <div class="role-selector">
+          <span class="role-label">I am viewing as a:</span>
+          <div class="role-pills" id="rolePills">
+            <button type="button" class="pill active" data-role="Student">Student</button>
+            <button type="button" class="pill" data-role="Parent">Parent</button>
+            <button type="button" class="pill" data-role="Educator">Educator / Judge</button>
+          </div>
+        </div>
+
+        <div class="card-actions decision-actions">
+          <button class="btn btn-yes btn-lg" onclick="handleTrustVote('yes')">
+            ✓ Yes, I trust it will work
+          </button>
+          <button class="btn btn-no btn-lg" onclick="handleTrustVote('no')">
+            ✕ No, I’m not convinced yet
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 (BRANCH): SKEPTIC DEEP-DIVE — BUSINESS MODEL & SCALABILITY -->
+    <section class="slide" data-slide="10">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot" data-filename="assets/business-model.png">
+            <img src="assets/business-model.png" alt="Bank and Farmer Business Model Loop" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📷 Image Placeholder</span>
+              <code>assets/business-model.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-warn">Why It Will Succeed • Addressing Skepticism</span>
+          <h2>How Farmers Afford It &amp; Why All Models Align</h2>
+          <p class="body-text">
+            Smallholder farmers rarely have spare cash for new hardware—and banks lose billions when climate shocks cause loan defaults. Project BRIDGE solves both through a <strong>B2B Bank-Bundled Model</strong>:
+          </p>
+          <ul class="clean-list">
+            <li><strong>1. Banks Buy BRIDGE (~$33/unit):</strong> Agricultural banks bundle a BRIDGE station directly with existing farm loans.</li>
+            <li><strong>2. Farmers Get Zero-Upfront Protection:</strong> Farmers receive hyper-local warnings, prevent fertilizer washouts, and achieve reliable harvests.</li>
+            <li><strong>3. Banks Reduce Default Risk:</strong> Resilient farmers repay their loans on time, giving banks a direct financial return—driving regional expansion.</li>
+          </ul>
+          <p class="lead-text" style="margin-top: 1rem;">
+            Now that you’ve seen how the hardware, cost, and bank financing lock together—did we earn your trust?
+          </p>
+          <div class="card-actions">
+            <button class="btn btn-yes" onclick="handleFollowupVote('converted_yes')">✓ Yes, I’m convinced now</button>
+            <button class="btn btn-ghost" onclick="handleFollowupVote('still_no')">Still skeptical → Final Slide</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: FINAL DESTINATION & MICROSOFT FORM -->
+    <section class="slide" data-slide="11">
+      <div class="glass-card glass-split">
+        <div class="slide-media">
+          <div class="img-slot qr-slot" data-filename="assets/qr-code.png">
+            <img src="assets/qr-code.png" alt="Project BRIDGE Feedback QR Code" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-label">
+              <span>📱 Upload QR PNG</span>
+              <code>assets/qr-code.png</code>
+            </div>
+          </div>
+        </div>
+        <div class="slide-content">
+          <span class="tag tag-success">Journey Complete • Thank You</span>
+          <h2>Thank You for Crossing the BRIDGE</h2>
+          <div class="vote-receipt" id="voteReceipt">
+            Your trust response has been recorded for our GIC 2026 presentation.
+          </div>
+          <p class="body-text">
+            Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School at the <strong>GEMS Global Innovation Challenge 2026</strong> by submitting your official 30-second feedback form below:
+          </p>
+          <div class="card-actions">
+            <a href="https://forms.cloud.microsoft/r/TNJf25W2vm" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+              Open Official Feedback Form ↗
+            </a>
+            <button class="btn btn-ghost" onclick="restartJourney()">↺ Restart Journey</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
