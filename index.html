@@ -11,7 +11,7 @@
 </head>
 <body>
 
-  <!-- Top Controls: HUD & Day/Night Atmosphere Switcher -->
+  <!-- Top HUD Controls -->
   <header class="hud">
     <div class="hud-left">
       <span class="brand-pill">PROJECT BRIDGE • GIC 2026</span>
@@ -24,25 +24,24 @@
     </button>
   </header>
 
-  <!-- 3D Parallax Atmosphere (PNG Placeholders Only) -->
+  <!-- Parallax Atmosphere Layers (PNG Placeholders) -->
   <div class="atmosphere" id="atmosphere">
     <!-- NIGHT FOREST LAYERS -->
     <div class="scenery-layer night-layer">
-      <img src="assets/trees-far.png" alt="Far Trees (Upload assets/trees-far.png)" class="parallax-img layer-far" onerror="this.classList.add('missing-asset')" />
-      <img src="assets/trees-mid.png" alt="Mid Trees (Upload assets/trees-mid.png)" class="parallax-img layer-mid" onerror="this.classList.add('missing-asset')" />
-      <img src="assets/trees-near.png" alt="Foreground Trees (Upload assets/trees-near.png)" class="parallax-img layer-near" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/trees-far.png" alt="Far Trees" class="parallax-img layer-far" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/trees-mid.png" alt="Mid Trees" class="parallax-img layer-mid" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/trees-near.png" alt="Near Trees" class="parallax-img layer-near" onerror="this.classList.add('missing-asset')" />
     </div>
-
     <!-- DAY CLOUD LAYERS -->
     <div class="scenery-layer day-layer">
-      <img src="assets/clouds-far.png" alt="Far Clouds (Upload assets/clouds-far.png)" class="parallax-img layer-far cloud-drift-slow" onerror="this.classList.add('missing-asset')" />
-      <img src="assets/clouds-mid.png" alt="Mid Clouds (Upload assets/clouds-mid.png)" class="parallax-img layer-mid cloud-drift-med" onerror="this.classList.add('missing-asset')" />
-      <img src="assets/clouds-near.png" alt="Foreground Clouds (Upload assets/clouds-near.png)" class="parallax-img layer-near cloud-drift-fast" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/clouds-far.png" alt="Far Clouds" class="parallax-img layer-far cloud-drift-slow" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/clouds-mid.png" alt="Mid Clouds" class="parallax-img layer-mid cloud-drift-med" onerror="this.classList.add('missing-asset')" />
+      <img src="assets/clouds-near.png" alt="Near Clouds" class="parallax-img layer-near cloud-drift-fast" onerror="this.classList.add('missing-asset')" />
     </div>
   </div>
 
-  <!-- 3D Cinematic Stage Container -->
-  <main class="stage-container" id="stageContainer">
+  <!-- 3D Cinematic Camera Stage -->
+  <main class="stage-container">
     <div class="camera-world" id="cameraWorld">
 
       <!-- STAGE 1: ARRIVAL -->
@@ -50,32 +49,29 @@
         <div class="card-content center-content">
           <span class="eyebrow">GEMS Global Innovation Challenge 2026 • New Millennium School</span>
           <h1 class="hero-title">PROJECT BRIDGE</h1>
-          <p class="hero-subtitle">“Bridging the gap between farmers and weather.”</p>
-          <p class="innovators">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong></p>
+          <p class="hero-subtitle">“Bridging the gap between farmers and weather.”[cite: 1]</p>
+          <p class="innovators">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong>[cite: 1]</p>
           <div class="action-row">
             <button class="btn btn-primary btn-lg" onclick="nextStage()">Start Cinematic Journey ➔</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 2: CASE STUDY 1 — NORTHERN GHANA (FULLSCREEN PHOTO) -->
+      <!-- STAGE 2: NORTHERN GHANA (FULLSCREEN PHOTO) -->
       <section class="cinematic-card fullscreen-photo-card" data-stage="2">
-        <div class="fullscreen-img-bg" data-filename="assets/ghana-farmer.png">
-          <img src="assets/ghana-farmer.png" alt="Northern Ghana Farmer" onerror="this.parentElement.classList.add('is-placeholder')" />
-          <div class="placeholder-fallback">
-            <span>📷 Upload Fullscreen Photo</span>
-            <code>assets/ghana-farmer.png</code>
-          </div>
+        <div class="fullscreen-img-bg">
+          <img src="assets/ghana-farmer.png" alt="Ghana Farmer" onerror="this.parentElement.classList.add('is-placeholder')" />
+          <div class="placeholder-fallback"><span>Upload <code>assets/ghana-farmer.png</code></span></div>
         </div>
         <div class="photo-overlay-content">
           <span class="tag tag-warn">Real-World Evidence • Northern Ghana</span>
           <h2>The Timing of Fertilizer Became a Gamble</h2>
           <p class="lead-text">
-            Smallholder farmers interviewed in northern Ghana applied costly fertilizer to their crops, only for heavy rain to wash it away hours later. In dry spells, they couldn’t apply it when needed.
+            Smallholder farmers in northern Ghana applied costly fertilizer, only for unexpected heavy rain to wash it away hours later[cite: 2]. During dry spells, they couldn’t apply it when needed[cite: 2].
           </p>
           <div class="stat-banner-glass">
             <div class="stat-num">6 → 2</div>
-            <div class="stat-desc">Expected harvest of 6 bags per acre collapsed to about <strong>2 bags per acre</strong> in a single season.</div>
+            <div class="stat-desc">Expected harvest of 6 bags per acre collapsed to about <strong>2 bags per acre</strong> in one season[cite: 2].</div>
           </div>
           <div class="action-row">
             <button class="btn btn-glass" onclick="prevStage()">← Back</button>
@@ -84,29 +80,26 @@
         </div>
       </section>
 
-      <!-- STAGE 3: CASE STUDY 2 — ZIMBABWE (FULLSCREEN PHOTO) -->
+      <!-- STAGE 3: ZIMBABWE (FULLSCREEN PHOTO) -->
       <section class="cinematic-card fullscreen-photo-card" data-stage="3">
-        <div class="fullscreen-img-bg" data-filename="assets/zimbabwe-flood.png">
-          <img src="assets/zimbabwe-flood.png" alt="Zimbabwe Drought and Flooding" onerror="this.parentElement.classList.add('is-placeholder')" />
-          <div class="placeholder-fallback">
-            <span>📷 Upload Fullscreen Photo</span>
-            <code>assets/zimbabwe-flood.png</code>
-          </div>
+        <div class="fullscreen-img-bg">
+          <img src="assets/zimbabwe-flood.png" alt="Zimbabwe Flood" onerror="this.parentElement.classList.add('is-placeholder')" />
+          <div class="placeholder-fallback"><span>Upload <code>assets/zimbabwe-flood.png</code></span></div>
         </div>
         <div class="photo-overlay-content">
           <span class="tag tag-warn">Real-World Evidence • Zimbabwe (World Bank)</span>
-          <h2>One Year Drought. The Next Year Record Flood.</h2>
+          <h2>One Year Severe Drought. The Next Year Record Flood.[cite: 3]</h2>
           <p class="lead-text">
-            World Bank analysis of Zimbabwean agriculture reveals that extreme climate volatility makes predicting the next season impossible.
+            World Bank analysis reveals extreme climate volatility makes predicting the next season impossible[cite: 3].
           </p>
           <div class="stat-row-glass">
             <div class="mini-stat">
               <strong>34%</strong>
-              <span>of total crop losses caused primarily by flooding</span>
+              <span>of total crop losses caused primarily by flooding[cite: 3]</span>
             </div>
             <div class="mini-stat">
               <strong>48%</strong>
-              <span>of partial crop losses tied to waterlogged conditions</span>
+              <span>of partial crop losses tied to waterlogged conditions[cite: 3]</span>
             </div>
           </div>
           <div class="action-row">
@@ -120,26 +113,26 @@
       <section class="cinematic-card" data-stage="4">
         <div class="card-content">
           <span class="tag tag-danger">The Core Problem</span>
-          <h2>The Farm Is Where the Risk Occurs. The Data Isn’t There.</h2>
+          <h2>The Farm Is Where the Risk Occurs. The Data Isn’t There.[cite: 4]</h2>
           <p class="lead-text">
-            Smallholder farmers make critical decisions under chaotic weather without local data:
+            Smallholder farmers make critical decisions under chaotic weather without local field data[cite: 4]:
           </p>
           <ul class="styled-list">
-            <li>When to plant &amp; when to irrigate</li>
-            <li>When to apply inputs &amp; when to spray</li>
-            <li>When to protect crops from sudden extremes</li>
+            <li>When to plant &amp; when to irrigate[cite: 4]</li>
+            <li>When to apply inputs &amp; when to spray[cite: 4]</li>
+            <li>When to protect crops from sudden extremes[cite: 4]</li>
           </ul>
           <p class="body-text">
-            Existing forecasts cover broad 12 km regional grids—they are geographically disconnected from what is happening on an individual farmer's soil.
+            Existing forecasts cover broad 12 km regional grids—they are geographically disconnected from what is happening on an individual farmer's soil[cite: 4].
           </p>
           <div class="action-row">
             <button class="btn btn-glass" onclick="prevStage()">← Back</button>
-            <button class="btn btn-primary" onclick="nextStage()">Next: Why Traditional Systems Fail →</button>
+            <button class="btn btn-primary" onclick="nextStage()">Next: Infrastructure Gap →</button>
           </div>
         </div>
       </section>
 
-      <!-- STAGE 5: WHY TRADITIONAL SYSTEMS & SATELLITES FAIL -->
+      <!-- STAGE 5: INFRASTRUCTURE & SATELLITE FAILURES -->
       <section class="cinematic-card" data-stage="5">
         <div class="card-content">
           <span class="tag tag-danger">Infrastructure &amp; Detection Limitations</span>
@@ -147,11 +140,11 @@
           <div class="grid-2col">
             <div class="sub-box">
               <h3>Cost Barrier</h3>
-              <p>Covering Africa with WMO-grade stations costs <strong>~$284.7M</strong>, and short-range radar costs <strong>$5.69B</strong>. Scaling ground networks is financially impossible for developing regions.</p>
+              <p>Covering Africa with WMO-grade stations costs <strong>~$284.7M</strong>, and short-range radar costs <strong>$5.69B</strong>[cite: 6]. Scaling traditional ground networks is financially impossible[cite: 6].</p>
             </div>
             <div class="sub-box">
               <h3>Satellite Blindness</h3>
-              <p>Satellites see cloud tops, not soil moisture beneath crops. Thick white clouds often drop zero rain on the ground, while regional averages miss localized field frost pockets.</p>
+              <p>Satellites see cloud tops, not soil moisture beneath crops[cite: 8]. Thick white clouds often drop zero rain on the ground, while regional averages miss localized field frost pockets[cite: 8].</p>
             </div>
           </div>
           <div class="action-row">
@@ -161,24 +154,24 @@
         </div>
       </section>
 
-      <!-- STAGE 6: OUR SOLUTION — PROJECT BRIDGE -->
+      <!-- STAGE 6: OUR SOLUTION -->
       <section class="cinematic-card split-layout" data-stage="6">
         <div class="media-side">
-          <div class="img-slot" data-filename="assets/bridge-station.png">
-            <img src="assets/bridge-station.png" alt="Project BRIDGE Station" onerror="this.parentElement.classList.add('is-placeholder')" />
-            <div class="placeholder-fallback"><span>Upload Station PNG</span><code>assets/bridge-station.png</code></div>
+          <div class="img-slot">
+            <img src="assets/bridge-station.png" alt="Bridge Station" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-fallback"><span>Upload <code>assets/bridge-station.png</code></span></div>
           </div>
         </div>
         <div class="card-content">
           <span class="tag tag-success">Our Innovation</span>
-          <h2>You Don’t Need a $400M Satellite. You Need a $30 Sensor in the Soil.</h2>
+          <h2>You Don’t Need a $400M Satellite. You Need a $30 Sensor in the Soil.[cite: 8]</h2>
           <p class="lead-text">
-            Project BRIDGE is a compact, solar-powered micro-weather station placed directly on the farm.
+            Project BRIDGE is a compact, solar-powered micro-weather station placed directly on the farm[cite: 8, 10].
           </p>
           <ul class="styled-list">
-            <li>Measures exact soil moisture &amp; temperature in real time</li>
-            <li>Provides 1-minute live rain &amp; wind alerts to prevent wasted fertilizer</li>
-            <li>Multi-language display designed for accessibility with zero smartphone literacy needed</li>
+            <li>Measures exact soil moisture &amp; temperature in real time[cite: 8]</li>
+            <li>Provides 1-minute live rain &amp; wind alerts to prevent wasted fertilizer[cite: 8]</li>
+            <li>Multi-language display designed for accessibility with zero smartphone literacy needed[cite: 10]</li>
           </ul>
           <div class="action-row">
             <button class="btn btn-glass" onclick="prevStage()">← Back</button>
@@ -187,26 +180,26 @@
         </div>
       </section>
 
-      <!-- STAGE 7: HARDWARE & PRICING BREAKDOWN -->
+      <!-- STAGE 7: HARDWARE & PRICING -->
       <section class="cinematic-card split-layout" data-stage="7">
         <div class="media-side">
-          <div class="img-slot" data-filename="assets/hardware-kit.png">
+          <div class="img-slot">
             <img src="assets/hardware-kit.png" alt="Hardware Kit" onerror="this.parentElement.classList.add('is-placeholder')" />
-            <div class="placeholder-fallback"><span>Upload Hardware PNG</span><code>assets/hardware-kit.png</code></div>
+            <div class="placeholder-fallback"><span>Upload <code>assets/hardware-kit.png</code></span></div>
           </div>
         </div>
         <div class="card-content">
           <span class="tag tag-success">Unit Economics &amp; Engineering</span>
-          <h2>~$33 Mass-Produced Component Breakdown</h2>
+          <h2>~$33 Mass-Produced Component Breakdown[cite: 9, 12]</h2>
           <div class="pricing-grid">
-            <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong></div>
-            <div><span>Solar Power Panel</span><strong>$14.00</strong></div>
-            <div><span>Anemometer (Wind)</span><strong>$3.00</strong></div>
-            <div><span>Lightning Sensor</span><strong>$3.00</strong></div>
-            <div><span>DS18B20 Soil Probe</span><strong>$3.00</strong></div>
-            <div><span>BMP280 Pressure</span><strong>$1.50</strong></div>
-            <div><span>DHT11 Humidity</span><strong>$0.80</strong></div>
-            <div class="highlight-row"><span>Total Mass-Produced Cost</span><strong>~ $33</strong></div>
+            <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong>[cite: 9]</div>
+            <div><span>Solar Power Panel</span><strong>$14.00</strong>[cite: 9]</div>
+            <div><span>Anemometer (Wind)</span><strong>$3.00</strong>[cite: 9]</div>
+            <div><span>Lightning Sensor</span><strong>$3.00</strong>[cite: 9]</div>
+            <div><span>DS18B20 Soil Probe</span><strong>$3.00</strong>[cite: 9]</div>
+            <div><span>BMP280 Pressure</span><strong>$1.50</strong>[cite: 9]</div>
+            <div><span>DHT11 Humidity</span><strong>$0.80</strong>[cite: 9]</div>
+            <div class="highlight-row"><span>Total Mass-Produced Cost</span><strong>~ $33</strong>[cite: 9, 12]</div>
           </div>
           <div class="action-row">
             <button class="btn btn-glass" onclick="prevStage()">← Back</button>
@@ -215,7 +208,7 @@
         </div>
       </section>
 
-      <!-- STAGE 8: ADDRESSING ADOPTION CHALLENGES & TRUST -->
+      <!-- STAGE 8: ADOPTION CHALLENGES & TRUST -->
       <section class="cinematic-card" data-stage="8">
         <div class="card-content">
           <span class="tag tag-warn">Overcoming Real-World Barriers</span>
@@ -226,15 +219,15 @@
           <div class="grid-3col">
             <div class="sub-box">
               <h3>1. Overcoming Tech Hesitancy</h3>
-              <p>Farmers don't need smartphones or apps. BRIDGE displays intuitive, multi-language visual warnings straight on a local screen.</p>
+              <p>Farmers don't need smartphones or apps. BRIDGE displays intuitive, multi-language visual warnings straight on a local screen[cite: 10].</p>
             </div>
             <div class="sub-box">
               <h3>2. Solving Upfront Cost</h3>
-              <p>Farmers have no spare cash for hardware. BRIDGE is integrated directly into agricultural loans through trusted regional bank partners.</p>
+              <p>Farmers have no spare cash for hardware. BRIDGE is integrated directly into agricultural loans through trusted regional bank partners[cite: 13].</p>
             </div>
             <div class="sub-box">
               <h3>3. The Bank Trust Bridge</h3>
-              <p>Because local banks already have established trust relationships with farmers, bundling BRIDGE with their loans validates the tool instantly.</p>
+              <p>Because local banks already have established trust relationships with farmers, bundling BRIDGE with their loans validates the tool instantly[cite: 13].</p>
             </div>
           </div>
           <div class="action-row">
@@ -244,21 +237,21 @@
         </div>
       </section>
 
-      <!-- STAGE 9: THE BUSINESS & SCALABILITY MODEL -->
+      <!-- STAGE 9: BUSINESS MODEL LOOP -->
       <section class="cinematic-card split-layout" data-stage="9">
         <div class="media-side">
-          <div class="img-slot" data-filename="assets/business-model.png">
-            <img src="assets/business-model.png" alt="Business Model Loop" onerror="this.parentElement.classList.add('is-placeholder')" />
-            <div class="placeholder-fallback"><span>Upload Business Model PNG</span><code>assets/business-model.png</code></div>
+          <div class="img-slot">
+            <img src="assets/business-model.png" alt="Business Model" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-fallback"><span>Upload <code>assets/business-model.png</code></span></div>
           </div>
         </div>
         <div class="card-content">
           <span class="tag tag-success">Scalable Ecosystem</span>
           <h2>How the Bank, Farmer &amp; Team BRIDGE Loop Works</h2>
           <ul class="styled-list">
-            <li><strong>Partner Banks:</strong> Provide agricultural loans bundled with BRIDGE units, reducing their exposure to weather-driven repayment failure.</li>
-            <li><strong>Farmers:</strong> Receive the station with their loan, get real-time local warnings, and secure reliable harvests.</li>
-            <li><strong>Team BRIDGE:</strong> Earns per unit from bank sales, generating revenue to expand into new regions with stronger backing.</li>
+            <li><strong>Partner Banks:</strong> Provide agricultural loans bundled with BRIDGE units, reducing their exposure to weather-driven repayment failure[cite: 13].</li>
+            <li><strong>Farmers:</strong> Receive the station with their loan, get real-time local warnings, and secure reliable harvests[cite: 13].</li>
+            <li><strong>Team BRIDGE:</strong> Earns per unit from bank sales, generating revenue to expand into new regions with stronger backing[cite: 13].</li>
           </ul>
           <div class="action-row">
             <button class="btn btn-glass" onclick="prevStage()">← Back</button>
@@ -267,7 +260,7 @@
         </div>
       </section>
 
-      <!-- STAGE 10: TRUST CHECKPOINT & AUDIENCE DATA -->
+      <!-- STAGE 10: TRUST CHECKPOINT -->
       <section class="cinematic-card center-content" data-stage="10">
         <div class="card-content">
           <span class="tag tag-info">GEMS Global Innovation Challenge • Live Data</span>
@@ -292,12 +285,12 @@
         </div>
       </section>
 
-      <!-- STAGE 11: FINAL DESTINATION & QR CODE -->
+      <!-- STAGE 11: FINAL DESTINATION & QR -->
       <section class="cinematic-card split-layout" data-stage="11">
         <div class="media-side qr-side">
-          <div class="img-slot qr-slot" data-filename="assets/qr-code.png">
-            <img src="assets/qr-code.png" alt="Feedback QR Code" onerror="this.parentElement.classList.add('is-placeholder')" />
-            <div class="placeholder-fallback"><span>Upload QR PNG</span><code>assets/qr-code.png</code></div>
+          <div class="img-slot qr-slot">
+            <img src="assets/qr-code.png" alt="QR Code" onerror="this.parentElement.classList.add('is-placeholder')" />
+            <div class="placeholder-fallback"><span>Upload <code>assets/qr-code.png</code></span></div>
           </div>
         </div>
         <div class="card-content">
@@ -307,11 +300,11 @@
             Your trust response has been securely logged for our GIC 2026 judges.
           </div>
           <p class="body-text">
-            Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School at the <strong>GEMS Global Innovation Challenge 2026</strong> by submitting your official feedback form:
+            Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School at the <strong>GEMS Global Innovation Challenge 2026</strong> by submitting your official feedback form[cite: 1]:
           </p>
           <div class="action-row">
             <a href="https://forms.cloud.microsoft/r/TNJf25W2vm" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-              Open Official Microsoft Form ↗
+              Open Official Microsoft Form ↗[cite: 14]
             </a>
             <button class="btn btn-glass" onclick="restartJourney()">↺ Restart Journey</button>
           </div>
