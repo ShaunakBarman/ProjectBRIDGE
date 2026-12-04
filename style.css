@@ -1,14 +1,14 @@
 /* =========================================================
-   PROJECT BRIDGE — 3D CINEMATIC JOURNEY ENGINE
+   PROJECT BRIDGE — HARRY POTTER STYLE 3D DEPTH ENGINE
    ========================================================= */
 
 :root {
   --bg-top: #020617;
   --bg-mid: #091329;
   --bg-bottom: #0f2246;
-  --glass-bg: rgba(10, 20, 42, 0.72);
-  --glass-border: rgba(125, 211, 252, 0.28);
-  --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+  --glass-bg: rgba(10, 20, 42, 0.76);
+  --glass-border: rgba(125, 211, 252, 0.3);
+  --glass-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --accent: #38bdf8;
@@ -23,7 +23,7 @@
   --bg-top: #1a5fb4;
   --bg-mid: #4ea8de;
   --bg-bottom: #ade8f4;
-  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.82);
   --glass-border: rgba(255, 255, 255, 0.9);
   --glass-shadow: 0 25px 65px rgba(15, 45, 90, 0.25);
   --text-main: #0f172a;
@@ -45,7 +45,7 @@
 html, body {
   width: 100%;
   height: 100%;
-  overflow: hidden; /* Strict scroll lock */
+  overflow: hidden;
   font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
   color: var(--text-main);
   background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
@@ -54,7 +54,7 @@ html, body {
 }
 
 /* =========================================================
-   TOP HUD CONTROLS
+   TOP HUD
    ========================================================= */
 .hud {
   position: fixed;
@@ -66,15 +66,8 @@ html, body {
   padding: 1.2rem 2rem;
   pointer-events: none;
 }
-
 .hud-left, .theme-toggle { pointer-events: auto; }
-
-.hud-left {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
+.hud-left { display: flex; align-items: center; gap: 0.9rem; }
 .brand-pill {
   background: var(--glass-bg);
   backdrop-filter: blur(12px);
@@ -85,12 +78,7 @@ html, body {
   font-weight: 700;
   letter-spacing: 0.06em;
 }
-
-.step-indicator {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
+.step-indicator { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
 
 .theme-toggle {
   display: inline-flex;
@@ -109,14 +97,10 @@ html, body {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   transition: transform 0.2s ease, border-color 0.3s ease;
 }
-
-.theme-toggle:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-}
+.theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
 
 /* =========================================================
-   ATMOSPHERIC PARALLAX SCENERY
+   PARALLAX ATMOSPHERE
    ========================================================= */
 .atmosphere {
   position: fixed;
@@ -125,13 +109,7 @@ html, body {
   pointer-events: none;
   overflow: hidden;
 }
-
-.scenery-layer {
-  position: absolute;
-  inset: 0;
-  transition: opacity 1s ease;
-}
-
+.scenery-layer { position: absolute; inset: 0; transition: opacity 1s ease; }
 [data-theme="night"] .night-layer { opacity: 1; }
 [data-theme="night"] .day-layer   { opacity: 0; }
 [data-theme="day"] .night-layer   { opacity: 0; }
@@ -141,14 +119,13 @@ html, body {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 120%;
+  width: 125%;
   max-width: none;
   height: auto;
   transform: translateX(-50%) scale(1);
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
-
 [data-theme="day"] .parallax-img { bottom: auto; top: 0; }
 .parallax-img.missing-asset { opacity: 0 !important; }
 
@@ -158,14 +135,14 @@ html, body {
 .cloud-drift-med  { animation: driftMed 20s ease-in-out infinite; }
 
 /* =========================================================
-   3D CINEMATIC STAGE & CAMERA WORLD
+   3D DEPTH STAGE (HARRY POTTER STYLE)
    ========================================================= */
 .stage-container {
   position: relative;
   z-index: 10;
   width: 100vw;
   height: 100vh;
-  perspective: 1400px;
+  perspective: 1600px;
   display: grid;
   place-items: center;
   padding: 5rem 1.5rem 1.5rem;
@@ -180,12 +157,17 @@ html, body {
   transform-style: preserve-3d;
 }
 
-/* Cinematic Cards with True 5-Second 3D Transitions */
+/* 
+   TRULY REVERSED 3D TRANSITION:
+   - Active card: centered at translateZ(0) scale(1)
+   - Exiting card (Going Next): moves AWAY from viewer into depth -> translateZ(-900px), scale(0.6), rotateX(15deg), opacity 0
+   - Incoming card (Coming Next): flies THROUGH viewer from in front -> starts at translateZ(900px), scale(1.4), opacity 0 -> settles at translateZ(0) scale(1)
+*/
 .cinematic-card {
   position: absolute;
   inset: 0;
   background: var(--glass-bg);
-  backdrop-filter: blur(22px);
+  backdrop-filter: blur(24px);
   border: 1.5px solid var(--glass-border);
   border-radius: 30px;
   box-shadow: var(--glass-shadow);
@@ -196,8 +178,8 @@ html, body {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translateZ(-600px) scale(0.85) rotateX(8deg);
-  transition: transform 5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 4.5s ease;
+  transform: translateZ(900px) scale(1.3) rotateX(-10deg);
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
   will-change: transform, opacity;
 }
 
@@ -207,50 +189,34 @@ html, body {
   transform: translateZ(0px) scale(1) rotateX(0deg);
 }
 
-.cinematic-card.exit-back {
+.cinematic-card.exit-away {
   opacity: 0;
-  transform: translateZ(700px) scale(1.15) rotateX(-8deg);
+  pointer-events: none;
+  transform: translateZ(-900px) scale(0.6) rotateX(15deg);
 }
 
 /* Layout Variations */
 .center-content { text-align: center; align-items: center; }
 .split-layout { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2.5rem; align-items: center; }
 
-/* Fullscreen Photo Cards (Slides 2 & 3) */
-.fullscreen-photo-card {
-  padding: 0;
-  overflow: hidden;
-}
-
-.fullscreen-img-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.fullscreen-img-bg img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
+/* Fullscreen Photo Cards */
+.fullscreen-photo-card { padding: 0; overflow: hidden; }
+.fullscreen-img-bg { position: absolute; inset: 0; z-index: 1; }
+.fullscreen-img-bg img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .fullscreen-img-bg.is-placeholder img { display: none; }
-
 .photo-overlay-content {
   position: relative;
   z-index: 2;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(3, 7, 18, 0.88) 0%, rgba(8, 18, 38, 0.78) 100%);
+  background: linear-gradient(135deg, rgba(3, 7, 18, 0.9) 0%, rgba(8, 18, 38, 0.8) 100%);
   padding: 3rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
-
 [data-theme="day"] .photo-overlay-content {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 248, 255, 0.85) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(240, 248, 255, 0.88) 100%);
 }
 
 /* =========================================================
@@ -296,23 +262,17 @@ h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--ac
 .pricing-grid div { display: flex; justify-content: space-between; align-items: center; background: var(--panel-bg); border: 1px solid var(--glass-border); border-radius: 12px; padding: 0.55rem 0.85rem; font-size: 0.92rem; }
 .highlight-row { border-color: var(--success); background: rgba(52, 211, 153, 0.12); font-weight: 700; }
 
-/* =========================================================
-   IMAGE PLACEHOLDER SLOTS
-   ========================================================= */
+/* Image Slots */
 .media-side { width: 100%; }
 .img-slot { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 20px; overflow: hidden; border: 1.5px dashed var(--glass-border); background: var(--panel-bg); display: grid; place-items: center; }
 .qr-slot { aspect-ratio: 1/1; max-width: 280px; margin: 0 auto; }
 .img-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .img-slot.is-placeholder img { display: none; }
-.placeholder-fallback { display: none; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; padding: 1.5rem; color: var(--text-muted); }
-.img-slot.is-placeholder .placeholder-fallback, .fullscreen-img-bg.is-placeholder .placeholder-fallback { display: flex; }
-.placeholder-fallback span { font-size: 1rem; font-weight: 700; }
-.placeholder-fallback code { font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 8px; background: rgba(0,0,0,0.3); color: var(--accent); }
-.fullscreen-img-bg .placeholder-fallback { position: absolute; inset: 0; justify-content: center; align-items: center; background: rgba(3,7,18,0.9); }
+.placeholder-fallback { display: none; text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.9rem; font-weight: 700; }
+.img-slot.is-placeholder .placeholder-fallback, .fullscreen-img-bg.is-placeholder .placeholder-fallback { display: block; }
+.fullscreen-img-bg .placeholder-fallback { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(3,7,18,0.9); }
 
-/* =========================================================
-   BUTTONS & INTERACTIVE ELEMENTS
-   ========================================================= */
+/* Buttons & Actions */
 .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.4rem; }
 .center-actions { justify-content: center; }
 
@@ -332,7 +292,6 @@ h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--ac
 
 .receipt-box { background: rgba(52,211,153,0.14); border: 1px solid var(--success); border-radius: 14px; padding: 0.9rem 1.2rem; font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
 
-/* Responsive adjustments */
 @media (max-width: 900px) {
   .cinematic-card { padding: 1.8rem; max-height: 85vh; overflow-y: auto; }
   .split-layout, .grid-2col, .grid-3col { grid-template-columns: 1fr; gap: 1rem; }
