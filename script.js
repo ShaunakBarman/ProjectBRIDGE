@@ -1,9 +1,10 @@
 /* =========================================================
-   PROJECT BRIDGE — 3D CINEMATIC JOURNEY CONTROLLER
+   PROJECT BRIDGE — REVERSED 3D CINEMATIC CONTROLLER
    ========================================================= */
 
 let currentStage = 1;
 const totalStages = 11;
+let isAnimating = false;
 
 const surveyData = {
   role: "Student",
@@ -12,7 +13,6 @@ const surveyData = {
 };
 
 // DOM References
-const cards = document.querySelectorAll(".cinematic-card");
 const stepIndicator = document.getElementById("stepIndicator");
 const themeToggle = document.getElementById("themeToggle");
 const themeIcon = document.getElementById("themeIcon");
@@ -21,34 +21,35 @@ const farLayers = document.querySelectorAll(".layer-far");
 const midLayers = document.querySelectorAll(".layer-mid");
 const nearLayers = document.querySelectorAll(".layer-near");
 
-/* ---------------------------------------------------------
-   1. CINEMATIC 3D NAVIGATION & PARALLAX MOVEMENT
-   --------------------------------------------------------- */
 function goToStage(target) {
-  if (target < 1 || target > totalStages) return;
+  if (isAnimating || target < 1 || target > totalStages || target === currentStage) return;
+  isAnimating = true;
 
   const currentEl = document.querySelector(`.cinematic-card[data-stage="${currentStage}"]`);
   const nextEl = document.querySelector(`.cinematic-card[data-stage="${target}"]`);
-  if (!nextEl) return;
-
-  // Animate outgoing card into depth
-  if (currentEl) {
-    currentEl.classList.remove("active");
-    if (target > currentStage) {
-      currentEl.classList.add("exit-back");
-      setTimeout(() => currentEl.classList.remove("exit-back"), 5000);
-    }
+  if (!nextEl) {
+    isAnimating = false;
+    return;
   }
 
-  // Bring in incoming card smoothly from 3D space
+  // 1. Current card moves AWAY into depth (shrinks, rotates, exits backwards)
+  if (currentEl) {
+    currentEl.classList.remove("active");
+    currentEl.classList.add("exit-away");
+  }
+
+  // 2. Next card rushes FORWARD from viewer (flying through the screen)
   nextEl.classList.add("active");
   currentStage = target;
 
-  // Update HUD
   stepIndicator.textContent = `Stage ${target} of ${totalStages}`;
-
-  // Update 3D parallax depth scaling
   updateParallaxDepth(target);
+
+  // Clean up exit class after transition completes
+  setTimeout(() => {
+    if (currentEl) currentEl.classList.remove("exit-away");
+    isAnimating = false;
+  }, 1100);
 }
 
 function nextStage() {
@@ -61,25 +62,22 @@ function prevStage() {
 
 function updateParallaxDepth(stage) {
   const progress = (stage - 1) / (totalStages - 1);
-  const farScale = 1 + progress * 0.15;
-  const midScale = 1 + progress * 0.35;
-  const nearScale = 1 + progress * 0.6;
+  const farScale = 1 + progress * 0.18;
+  const midScale = 1 + progress * 0.4;
+  const nearScale = 1 + progress * 0.65;
 
   farLayers.forEach(img => img.style.transform = `translateX(-50%) scale(${farScale.toFixed(3)})`);
   midLayers.forEach(img => img.style.transform = `translateX(-50%) scale(${midScale.toFixed(3)})`);
   nearLayers.forEach(img => {
     img.style.transform = `translateX(-50%) scale(${nearScale.toFixed(3)})`;
-    img.style.opacity = stage >= 10 ? "0.3" : "1"; // Clear trees slightly near final stages
+    img.style.opacity = stage >= 10 ? "0.25" : "1";
   });
 }
 
-/* ---------------------------------------------------------
-   2. DAY / NIGHT ATMOSPHERE SWITCHER
-   --------------------------------------------------------- */
+/* Theme Toggle */
 themeToggle.addEventListener("click", () => {
   const html = document.documentElement;
   const isNight = html.getAttribute("data-theme") === "night";
-
   if (isNight) {
     html.setAttribute("data-theme", "day");
     themeIcon.textContent = "☀️";
@@ -91,9 +89,7 @@ themeToggle.addEventListener("click", () => {
   }
 });
 
-/* ---------------------------------------------------------
-   3. AUDIENCE ROLE & TRUST DATA RECORDING
-   --------------------------------------------------------- */
+/* Role & Trust Tracking */
 document.querySelectorAll("#rolePills .pill").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#rolePills .pill").forEach(p => p.classList.remove("active"));
@@ -111,7 +107,6 @@ function recordTrust(trusted) {
     receipt.textContent = `Recorded: ${surveyData.trustDecision} (${surveyData.role}) — Thank you!`;
   }
 
-  // Save locally
   const existing = JSON.parse(localStorage.getItem("bridge_gic_data") || "[]");
   existing.push({ ...surveyData });
   localStorage.setItem("bridge_gic_data", JSON.stringify(existing));
@@ -123,5 +118,5 @@ function restartJourney() {
   goToStage(1);
 }
 
-// Strictly prevent manual scrolling
+// Block manual scrolling
 window.addEventListener("wheel", e => e.preventDefault(), { passive: false });
