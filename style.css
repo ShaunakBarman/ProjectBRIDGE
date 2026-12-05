@@ -1,14 +1,14 @@
 /* =========================================================
-   PROJECT BRIDGE — TRUE 3D CAMERA TUNNEL ENGINE
+   PROJECT BRIDGE — TRUE 3D WIND-TWIST & WRITHE ENGINE
    ========================================================= */
 
 :root {
   --bg-top: #020617;
   --bg-mid: #09132b;
   --bg-bot: #0f1f3d;
-  --glass-bg: rgba(11, 20, 38, 0.85);
-  --glass-border: rgba(56, 189, 248, 0.28);
-  --glass-shadow: 0 40px 100px rgba(0, 0, 0, 0.85);
+  --glass-bg: rgba(11, 20, 38, 0.88);
+  --glass-border: rgba(56, 189, 248, 0.3);
+  --glass-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --accent: #38bdf8;
@@ -90,51 +90,52 @@ html, body {
 }
 .theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-/* 3D Atmosphere Tunnel Layers (True Depth Parallax) */
-.tunnel-space {
+/* 3D Depth Environment Parallax */
+.wind-environment {
   position: fixed;
-  inset: -50vw;
+  inset: -30vw;
   z-index: 1;
   pointer-events: none;
   transform-style: preserve-3d;
 }
-.parallax-layer {
+.wind-layer {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, transparent 65%);
-  background-size: 140px 140px;
+  background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.1) 0%, transparent 65%);
+  background-size: 150px 150px;
   transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
-/* 3D Camera Viewport & Corridor */
-.camera-viewport {
+/* 3D Stage & World */
+.camera-stage {
   position: relative;
   z-index: 10;
   width: 100vw;
   height: 100vh;
-  perspective: 1600px;
+  perspective: 2000px;
   perspective-origin: 50% 50%;
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 
-.world-corridor {
+.wind-world {
   position: relative;
   width: 100%;
   max-width: 1160px;
   height: 700px;
   transform-style: preserve-3d;
-  /* Smooth camera glide along Z-axis */
-  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
-/* Cards Laid Out in True 3D Z-Space */
+/* 
+   TRUE 3D WIND-TWIST CARD STATES:
+   - Uses extreme multi-axis transforms (rotateX, rotateY, rotateZ, skew, translateZ)
+   - Mimics a leaf caught in the wind twisting sideways and away into depth
+*/
 .card-3d {
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
+  inset: 0;
   background: var(--glass-bg);
   backdrop-filter: blur(28px);
   border: 1.5px solid var(--glass-border);
@@ -146,23 +147,37 @@ html, body {
   justify-content: center;
   overflow: hidden;
   
-  /* 3D Depth Positioning computed via JS or inline rules */
   transform-style: preserve-3d;
-  transition: opacity 0.8s ease, filter 0.8s ease;
-  will-change: transform, opacity, filter;
-}
-
-/* Active card is fully opaque and crisp; inactive cards fade into the tunnel */
-.card-3d:not(.active) {
-  opacity: 0.25;
-  filter: blur(8px);
+  transform-origin: center center;
+  
+  /* Default Inactive State (Hidden in deep background or foreground twist) */
+  opacity: 0;
   pointer-events: none;
+  transform: translateZ(1000px) rotateX(-45deg) rotateY(-60deg) rotateZ(-30deg) scale(1.6);
+  transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease, filter 0.9s ease;
+  will-change: transform, opacity, filter;
+  filter: blur(12px);
 }
 
 .card-3d.active {
   opacity: 1;
-  filter: blur(0px);
   pointer-events: auto;
+  transform: translateZ(0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1) skew(0deg, 0deg);
+  filter: blur(0px);
+}
+
+.card-3d.exit-wind-forward {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(1400px) rotateX(50deg) rotateY(75deg) rotateZ(45deg) scale(2.2) skew(20deg, -15deg);
+  filter: blur(16px);
+}
+
+.card-3d.exit-wind-backward {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(-1400px) rotateX(-50deg) rotateY(-75deg) rotateZ(-45deg) scale(0.3) skew(-20deg, 15deg);
+  filter: blur(16px);
 }
 
 /* Layouts & Typography */
