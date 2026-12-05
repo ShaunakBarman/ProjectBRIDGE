@@ -1,13 +1,13 @@
 /* =========================================================
-   PROJECT BRIDGE — 3D WIND-TWIST CONTROLLER
+   PROJECT BRIDGE — RANDOMIZED 3D EXIT ENGINE
    ========================================================= */
 
-let currentCardIdx = 1;
-const totalCards = 11;
-let isAnimating = false;
+let currentSlideIdx = 1;
+const totalSlideCount = 11;
+let isBusy = false;
 
 const stageCounter = document.getElementById("stageCounter");
-const windEnvironment = document.getElementById("windEnvironment");
+const forestAtmosphere = document.getElementById("forestAtmosphere");
 
 const sessionData = {
   role: "Student",
@@ -15,45 +15,58 @@ const sessionData = {
   timestamp: null
 };
 
-function twistToCard(direction) {
-  if (isAnimating) return;
-  const targetIdx = currentCardIdx + direction;
-  if (targetIdx < 1 || targetIdx > totalCards || targetIdx === currentCardIdx) return;
+function triggerSlideTransition(direction) {
+  if (isBusy) return;
+  const targetIdx = currentSlideIdx + direction;
+  if (targetIdx < 1 || targetIdx > totalSlideCount || targetIdx === currentSlideIdx) return;
 
-  isAnimating = true;
+  isBusy = true;
 
-  const currentEl = document.querySelector(`.card-3d[data-index="${currentCardIdx}"]`);
-  const nextEl = document.querySelector(`.card-3d[data-index="${targetIdx}"]`);
+  const currentCard = document.querySelector(`.card-3d[data-index="${currentSlideIdx}"]`);
+  const nextCard = document.querySelector(`.card-3d[data-index="${targetIdx}"]`);
 
-  if (!nextEl) {
-    isAnimating = false;
+  if (!nextCard) {
+    isBusy = false;
     return;
   }
 
-  // Current card twists and exits (forward if going back, backward if going next)
-  currentEl.classList.remove("active");
-  if (direction > 0) {
-    currentEl.classList.add("exit-wind-backward"); // Recedes into depth twisting
-  } else {
-    currentEl.classList.add("exit-wind-forward");  // Flies forward past camera
-  }
+  // RANDOMIZED LEFT OR RIGHT 3D EXIT FOR CURRENT CARD
+  const randomDirection = Math.random() < 0.5 ? -1 : 1;
+  const exitX = randomDirection * 140; // percentage vw off screen
+  const exitRotY = randomDirection * 45;
+  const exitRotZ = randomDirection * 20;
 
-  // Next card surges in from deep 3D space
-  nextEl.classList.add("active");
-  currentCardIdx = targetIdx;
+  currentCard.classList.remove("active");
+  currentCard.style.transform = `translateX(${exitX}vw) translateZ(-800px) rotateY(${exitRotY}deg) rotateZ(${exitRotZ}deg) scale(0.5)`;
+  currentCard.style.opacity = "0";
+  currentCard.style.filter = "blur(16px)";
 
-  stageCounter.textContent = `${String(currentCardIdx).padStart(2, '0')} / ${totalCards}`;
-  updateWindParallax(currentCardIdx);
+  // Next card surges in from 3D depth smoothly
+  nextCard.style.transform = "translateZ(0px) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateX(0px)";
+  nextCard.style.opacity = "1";
+  nextCard.style.filter = "blur(0px)";
+  nextCard.classList.add("active");
+
+  currentSlideIdx = targetIdx;
+  stageCounter.textContent = `${String(currentSlideIdx).padStart(2, '0')} / ${totalSlideCount}`;
+  updateForestParallax(currentSlideIdx);
 
   setTimeout(() => {
-    currentEl.classList.remove("exit-wind-forward", "exit-wind-backward");
-    isAnimating = false;
-  }, 1250);
+    // Reset current card styles after transition finishes so it's clean for next time
+    currentCard.style.transform = "";
+    currentCard.style.opacity = "";
+    currentCard.style.filter = "";
+    isBusy = false;
+  }, 1600); // Matches the 1.6s CSS transition
 }
 
-function updateWindParallax(idx) {
-  const factor = (idx - 1) / (totalCards - 1);
-  windEnvironment.style.transform = `translateZ(${factor * -350}px) scale(${1 + factor * 0.25}) rotateZ(${factor * 5}deg)`;
+function updateForestParallax(idx) {
+  const factor = (idx - 1) / (totalSlideCount - 1);
+  const layers = document.querySelectorAll(".forest-layer");
+  layers.forEach(layer => {
+    const depth = parseFloat(layer.getAttribute("data-depth"));
+    layer.style.transform = `translateZ(${factor * depth * -500}px) scale(${1 + factor * 0.2}) translateXi`;
+  });
 }
 
 /* Theme Toggle */
@@ -63,7 +76,7 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   if (isNight) {
     html.setAttribute("data-theme", "day");
     document.getElementById("themeIcon").textContent = "☀️";
-    document.getElementById("themeLabel").textContent = "Day Atmosphere";
+    document.getElementById("themeLabel").textContent = "Day Sky";
   } else {
     html.setAttribute("data-theme", "night");
     document.getElementById("themeIcon").textContent = "🌙";
@@ -93,12 +106,12 @@ function recordVerdict(isTrusted) {
   logs.push({ ...sessionData });
   localStorage.setItem("bridge_gic_logs", JSON.stringify(logs));
 
-  twistToCard(1);
+  triggerSlideTransition(1);
 }
 
 function resetJourney() {
   location.reload();
 }
 
-// Block manual scrolling to lock the 3D cinematic camera
+// Lock scroll for cinematic control
 window.addEventListener("wheel", e => e.preventDefault(), { passive: false });
