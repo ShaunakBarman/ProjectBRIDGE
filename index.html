@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project BRIDGE | True 3D Camera Tunnel</title>
+  <title>Project BRIDGE | 3D Wind-Twist Cinematic Engine</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,10 +11,10 @@
 </head>
 <body>
 
-  <!-- HUD Controls -->
+  <!-- HUD Header -->
   <header class="hud">
     <div class="hud-left">
-      <span class="brand-pill">PROJECT BRIDGE • 3D TUNNEL</span>
+      <span class="brand-pill">PROJECT BRIDGE • 3D WIND ENGINE</span>
       <span class="stage-counter" id="stageCounter">01 / 11</span>
     </div>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle Atmosphere">
@@ -23,26 +23,26 @@
     </button>
   </header>
 
-  <!-- 3D Parallax Atmosphere Layers (Moving in Z-Space) -->
-  <div class="tunnel-space" id="tunnelSpace">
-    <div class="parallax-layer layer-far" data-depth="0.2"></div>
-    <div class="parallax-layer layer-mid" data-depth="0.5"></div>
-    <div class="parallax-layer layer-near" data-depth="0.9"></div>
+  <!-- True 3D Depth Environment Parallax -->
+  <div class="wind-environment" id="windEnvironment">
+    <div class="wind-layer layer-deep"></div>
+    <div class="wind-layer layer-mid"></div>
+    <div class="wind-layer layer-near"></div>
   </div>
 
-  <!-- 3D Camera Stage & World Corridor -->
-  <main class="camera-viewport">
-    <div class="world-corridor" id="worldCorridor">
+  <!-- 3D Camera Stage -->
+  <main class="camera-stage">
+    <div class="wind-world" id="windWorld">
 
       <!-- STAGE 1: TITLE -->
-      <section class="card-3d" data-index="1">
+      <section class="card-3d active" data-index="1">
         <div class="card-inner center-align">
           <span class="badge accent-badge">GEMS Global Innovation Challenge 2026</span>
           <h1 class="title-xl">PROJECT BRIDGE</h1>
           <p class="subtitle-lg">“Bridging the gap between farmers and weather.”[cite: 1]</p>
           <p class="authors">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong>[cite: 1]</p>
           <div class="btn-cluster">
-            <button class="btn btn-primary btn-glow" onclick="moveCamera(1)">Enter 3D Experience ➔</button>
+            <button class="btn btn-primary btn-glow" onclick="twistToCard(1)">Unleash 3D Wind Journey ➔</button>
           </div>
         </div>
       </section>
@@ -62,8 +62,8 @@
               <span class="stat-desc">Expected harvest of 6 bags per acre collapsed to about <strong>2 bags per acre</strong> in a single season[cite: 2].</span>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
+              <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="twistToCard(1)">Next Slide →</button>
             </div>
           </div>
         </div>
@@ -90,8 +90,8 @@
               </div>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
+              <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="twistToCard(1)">Next Slide →</button>
             </div>
           </div>
         </div>
@@ -110,8 +110,8 @@
           </ul>
           <p class="body-txt">Existing weather forecasts cover broad 12km regional grids—completely disconnected from individual soil realities[cite: 4].</p>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
+            <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="twistToCard(1)">Next Slide →</button>
           </div>
         </div>
       </section>
@@ -132,8 +132,8 @@
             </div>
           </div>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="moveCamera(1)">Discover Solution →</button>
+            <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="twistToCard(1)">Discover Solution →</button>
           </div>
         </div>
       </section>
@@ -154,8 +154,8 @@
               <li>Multi-language visual display requiring zero smartphone literacy[cite: 10]</li>
             </ul>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="moveCamera(1)">Hardware Breakdown →</button>
+              <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="twistToCard(1)">Hardware Breakdown →</button>
             </div>
           </div>
         </div>
@@ -177,8 +177,8 @@
               <div class="total-row"><span>Total Component Cost</span><strong>~ $33</strong>[cite: 9, 12]</div>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="moveCamera(1)">Adoption &amp; Trust →</button>
+              <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="twistToCard(1)">Adoption &amp; Trust →</button>
             </div>
           </div>
         </div>
@@ -204,8 +204,8 @@
             </div>
           </div>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="moveCamera(1)">Business Model →</button>
+            <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="twistToCard(1)">Business Model →</button>
           </div>
         </div>
       </section>
@@ -225,8 +225,8 @@
               <li><strong>Team BRIDGE:</strong> Earns per unit from bank scale-outs, fueling expansion[cite: 13].</li>
             </ul>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="moveCamera(1)">Trust Checkpoint →</button>
+              <button class="btn btn-glass" onclick="twistToCard(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="twistToCard(1)">Trust Checkpoint →</button>
             </div>
           </div>
         </div>
