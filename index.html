@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project BRIDGE | Ultimate 3D Cinematic Experience</title>
+  <title>Project BRIDGE | Cinematic 3D Journey</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -11,10 +11,10 @@
 </head>
 <body>
 
-  <!-- HUD Header -->
+  <!-- Top HUD -->
   <header class="hud">
     <div class="hud-left">
-      <span class="brand-pill">PROJECT BRIDGE • 3D CINEMATIC</span>
+      <span class="brand-pill">PROJECT BRIDGE</span>
       <span class="stage-counter" id="stageCounter">01 / 11</span>
     </div>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle Atmosphere">
@@ -23,22 +23,15 @@
     </button>
   </header>
 
-  <!-- 
-    FOREST TREE PARALLAX ATMOSPHERE
-    How to use your own trees:
-    1. Place transparent PNGs in an 'assets/' folder named:
-       - assets/trees-far.png
-       - assets/trees-mid.png
-       - assets/trees-near.png
-  -->
+  <!-- Forest Atmosphere Parallax Layers -->
   <div class="forest-atmosphere" id="forestAtmosphere">
-    <div class="forest-layer layer-far" data-depth="0.15">
+    <div class="forest-layer layer-far" data-depth="0.2">
       <img src="assets/trees-far.png" alt="" onerror="this.style.display='none'" />
     </div>
-    <div class="forest-layer layer-mid" data-depth="0.4">
+    <div class="forest-layer layer-mid" data-depth="0.5">
       <img src="assets/trees-mid.png" alt="" onerror="this.style.display='none'" />
     </div>
-    <div class="forest-layer layer-near" data-depth="0.75">
+    <div class="forest-layer layer-near" data-depth="0.9">
       <img src="assets/trees-near.png" alt="" onerror="this.style.display='none'" />
     </div>
   </div>
@@ -47,20 +40,20 @@
   <main class="camera-stage">
     <div class="world-corridor" id="worldCorridor">
 
-      <!-- SLIDE 1: FULL BLANK PHOTO 1 -->
+      <!-- SLIDE 1: FULL BLANK PHOTO -->
       <section class="card-3d fullscreen-photo active" data-index="1">
         <div class="photo-container">
-          <img src="assets/slide1.png" alt="Slide 1 Photo" onerror="this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80'" />
+          <img src="assets/slide1.png" alt="Slide 1" onerror="this.style.display='none'" />
         </div>
         <div class="absolute-controls">
           <button class="btn btn-primary btn-lg" onclick="triggerSlideTransition(1)">Next Slide ➔</button>
         </div>
       </section>
 
-      <!-- SLIDE 2: FULL BLANK PHOTO 2 -->
+      <!-- SLIDE 2: FULL BLANK PHOTO -->
       <section class="card-3d fullscreen-photo" data-index="2">
         <div class="photo-container">
-          <img src="assets/slide2.png" alt="Slide 2 Photo" onerror="this.src='https://images.unsplash.com/photo-1595974482597-4f6c4f2e5a7b?auto=format&fit=crop&w=1600&q=80'" />
+          <img src="assets/slide2.png" alt="Slide 2" onerror="this.style.display='none'" />
         </div>
         <div class="absolute-controls dual-btns">
           <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
@@ -68,31 +61,14 @@
         </div>
       </section>
 
-      <!-- SLIDE 3: ZIMBABWE -->
-      <section class="card-3d" data-index="3">
-        <div class="card-inner split-grid">
-          <div class="media-box">
-            <img src="assets/zimbabwe-flood.png" alt="Zimbabwe Flood" onerror="this.src='https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=800&q=80'" />
-          </div>
-          <div class="content-box">
-            <span class="badge warn-badge">Climate Volatility • Zimbabwe (World Bank)</span>
-            <h2>Severe Drought One Year. Record Flood The Next.[cite: 3]</h2>
-            <p class="body-txt">World Bank analysis reveals extreme climate unpredictability destroys seasonal planning[cite: 3].</p>
-            <div class="stats-row">
-              <div class="mini-card">
-                <strong>34%</strong>
-                <span>Crop losses from severe flooding[cite: 3]</span>
-              </div>
-              <div class="mini-card">
-                <strong>48%</strong>
-                <span>Losses tied to waterlogged soils[cite: 3]</span>
-              </div>
-            </div>
-            <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Next Slide →</button>
-            </div>
-          </div>
+      <!-- SLIDE 3: FULL BLANK PHOTO -->
+      <section class="card-3d fullscreen-photo" data-index="3">
+        <div class="photo-container">
+          <img src="assets/slide3.png" alt="Slide 3" onerror="this.style.display='none'" />
+        </div>
+        <div class="absolute-controls dual-btns">
+          <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
+          <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Next Slide ➔</button>
         </div>
       </section>
 
@@ -107,7 +83,6 @@
             <li>When to apply inputs &amp; when to spray[cite: 4]</li>
             <li>When to protect crops from sudden localized weather extremes[cite: 4]</li>
           </ul>
-          <p class="body-txt">Existing weather forecasts cover broad 12km regional grids—completely disconnected from individual soil realities[cite: 4].</p>
           <div class="btn-cluster">
             <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
             <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Next Slide →</button>
@@ -115,7 +90,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 5: INFRASTRUCTURE & SATELLITE FAILURES -->
+      <!-- SLIDE 5: INFRASTRUCTURE -->
       <section class="card-3d" data-index="5">
         <div class="card-inner">
           <span class="badge danger-badge">Why Traditional Systems Fail</span>
@@ -123,11 +98,11 @@
           <div class="grid-2">
             <div class="panel-box">
               <h3>Prohibitive Cost</h3>
-              <p>Covering Africa with WMO-grade stations costs ~$284.7M, and radar costs $5.69B[cite: 6]. Traditional ground station rollout is financially impossible at scale[cite: 6].</p>
+              <p>Covering Africa with WMO-grade stations costs ~$284.7M, making traditional rollout impossible at scale[cite: 6].</p>
             </div>
             <div class="panel-box">
               <h3>Satellite Blindness</h3>
-              <p>Satellites see cloud tops, not soil moisture beneath crop canopies[cite: 8]. Thick clouds often drop zero rain, while regional averages miss local frost pockets[cite: 8].</p>
+              <p>Satellites see cloud tops, not soil moisture beneath crop canopies or local frost pockets[cite: 8].</p>
             </div>
           </div>
           <div class="btn-cluster">
@@ -139,46 +114,36 @@
 
       <!-- SLIDE 6: OUR SOLUTION -->
       <section class="card-3d" data-index="6">
-        <div class="card-inner split-grid">
-          <div class="media-box">
-            <img src="assets/bridge-station.png" alt="Bridge Station" onerror="this.src='https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=800&q=80'" />
-          </div>
-          <div class="content-box">
-            <span class="badge success-badge">Our Innovation</span>
-            <h2>A $30 Soil Sensor Beats a $400M Satellite[cite: 8, 10]</h2>
-            <p class="body-txt">Project BRIDGE is a compact, solar-powered micro-weather station placed directly in the farm soil[cite: 8, 10].</p>
-            <ul class="bullet-list">
-              <li>Measures exact root-zone soil moisture and temperature in real-time[cite: 8]</li>
-              <li>Provides 1-minute live rain &amp; wind alerts[cite: 8]</li>
-              <li>Multi-language visual display requiring zero smartphone literacy[cite: 10]</li>
-            </ul>
-            <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Hardware Breakdown →</button>
-            </div>
+        <div class="card-inner">
+          <span class="badge success-badge">Our Innovation</span>
+          <h2>A $30 Soil Sensor Beats a $400M Satellite[cite: 8, 10]</h2>
+          <p class="body-txt">Project BRIDGE is a compact, solar-powered micro-weather station placed directly in the farm soil[cite: 8, 10].</p>
+          <ul class="bullet-list">
+            <li>Measures exact root-zone soil moisture and temperature in real-time[cite: 8]</li>
+            <li>Provides 1-minute live rain &amp; wind alerts[cite: 8]</li>
+            <li>Multi-language visual display requiring zero smartphone literacy[cite: 10]</li>
+          </ul>
+          <div class="btn-cluster">
+            <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Hardware Breakdown →</button>
           </div>
         </div>
       </section>
 
       <!-- SLIDE 7: HARDWARE & PRICING -->
       <section class="card-3d" data-index="7">
-        <div class="card-inner split-grid">
-          <div class="media-box">
-            <img src="assets/hardware-kit.png" alt="Hardware Kit" onerror="this.src='https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80'" />
+        <div class="card-inner">
+          <span class="badge success-badge">Unit Economics</span>
+          <h2>~$33 Mass-Produced Component Breakdown[cite: 9, 12]</h2>
+          <div class="specs-table">
+            <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong>[cite: 9]</div>
+            <div><span>Solar Power Panel</span><strong>$14.00</strong>[cite: 9]</div>
+            <div><span>Anemometer &amp; Sensors</span><strong>$9.80</strong>[cite: 9]</div>
+            <div class="total-row"><span>Total Component Cost</span><strong>~ $33</strong>[cite: 9, 12]</div>
           </div>
-          <div class="content-box">
-            <span class="badge success-badge">Unit Economics</span>
-            <h2>~$33 Mass-Produced Component Breakdown[cite: 9, 12]</h2>
-            <div class="specs-table">
-              <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong>[cite: 9]</div>
-              <div><span>Solar Power Panel</span><strong>$14.00</strong>[cite: 9]</div>
-              <div><span>Anemometer &amp; Sensors</span><strong>$9.80</strong>[cite: 9]</div>
-              <div class="total-row"><span>Total Component Cost</span><strong>~ $33</strong>[cite: 9, 12]</div>
-            </div>
-            <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Adoption &amp; Trust →</button>
-            </div>
+          <div class="btn-cluster">
+            <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Adoption &amp; Trust →</button>
           </div>
         </div>
       </section>
@@ -191,15 +156,15 @@
           <div class="grid-3">
             <div class="panel-box">
               <h3>1. Tech Hesitancy</h3>
-              <p>No apps or smartphones required. Visual, intuitive multi-language alerts right on the local device screen[cite: 10].</p>
+              <p>Visual, intuitive multi-language alerts right on the local device screen with zero apps needed[cite: 10].</p>
             </div>
             <div class="panel-box">
               <h3>2. Upfront Cost</h3>
-              <p>Smallholders have no spare cash. BRIDGE units are bundled directly into regional agricultural loans[cite: 13].</p>
+              <p>Units are bundled directly into regional agricultural loan programs[cite: 13].</p>
             </div>
             <div class="panel-box">
               <h3>3. Bank Trust</h3>
-              <p>Leveraging existing trusted bank relationships to validate and distribute hardware seamlessly[cite: 13].</p>
+              <p>Leveraging existing trusted bank relationships to validate and distribute hardware[cite: 13].</p>
             </div>
           </div>
           <div class="btn-cluster">
@@ -211,22 +176,17 @@
 
       <!-- SLIDE 9: BUSINESS MODEL -->
       <section class="card-3d" data-index="9">
-        <div class="card-inner split-grid">
-          <div class="media-box">
-            <img src="assets/business-model.png" alt="Business Model" onerror="this.src='https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=800&q=80'" />
-          </div>
-          <div class="content-box">
-            <span class="badge success-badge">Scalable Ecosystem</span>
-            <h2>The Bank, Farmer &amp; Team BRIDGE Loop[cite: 13]</h2>
-            <ul class="bullet-list">
-              <li><strong>Partner Banks:</strong> Bundle BRIDGE with loans, reducing default risk from weather disasters[cite: 13].</li>
-              <li><strong>Farmers:</strong> Get reliable harvests and protected crop yields without upfront hardware risk[cite: 13].</li>
-              <li><strong>Team BRIDGE:</strong> Earns per unit from bank scale-outs, fueling expansion[cite: 13].</li>
-            </ul>
-            <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Trust Checkpoint →</button>
-            </div>
+        <div class="card-inner">
+          <span class="badge success-badge">Scalable Ecosystem</span>
+          <h2>The Bank, Farmer &amp; Team BRIDGE Loop[cite: 13]</h2>
+          <ul class="bullet-list">
+            <li><strong>Partner Banks:</strong> Bundle BRIDGE with loans, reducing weather-driven default risk[cite: 13].</li>
+            <li><strong>Farmers:</strong> Get reliable harvests and protected crop yields without upfront hardware barriers[cite: 13].</li>
+            <li><strong>Team BRIDGE:</strong> Earns per unit from bank scale-outs, fueling regional expansion[cite: 13].</li>
+          </ul>
+          <div class="btn-cluster">
+            <button class="btn btn-glass" onclick="triggerSlideTransition(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="triggerSlideTransition(1)">Trust Checkpoint →</button>
           </div>
         </div>
       </section>
@@ -256,21 +216,16 @@
 
       <!-- SLIDE 11: FINAL DESTINATION -->
       <section class="card-3d" data-index="11">
-        <div class="card-inner split-grid">
-          <div class="media-box qr-container">
-            <img src="assets/qr-code.png" alt="QR Code" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=https://forms.cloud.microsoft/r/TNJf25W2vm'" />
-          </div>
-          <div class="content-box">
-            <span class="badge success-badge">Journey Complete</span>
-            <h2>Thank You for Crossing the BRIDGE</h2>
-            <div class="receipt-card" id="verdictReceipt">Response logged successfully for GIC 2026 judges.</div>
-            <p class="body-txt">Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School by submitting official feedback[cite: 1]:</p>
-            <div class="btn-cluster">
-              <a href="https://forms.cloud.microsoft/r/TNJf25W2vm" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-                Open Microsoft Form ↗[cite: 14]
-              </a>
-              <button class="btn btn-glass" onclick="resetJourney()">↺ Restart Journey</button>
-            </div>
+        <div class="card-inner center-align">
+          <span class="badge success-badge">Journey Complete</span>
+          <h2>Thank You for Crossing the BRIDGE</h2>
+          <div class="receipt-card" id="verdictReceipt">Response logged successfully for GIC 2026 judges.</div>
+          <p class="body-txt">Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School by submitting official feedback[cite: 1]:</p>
+          <div class="btn-cluster center-btns">
+            <a href="https://forms.cloud.microsoft/r/TNJf25W2vm" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
+              Open Microsoft Form ↗[cite: 14]
+            </a>
+            <button class="btn btn-glass" onclick="resetJourney()">↺ Restart Journey</button>
           </div>
         </div>
       </section>
