@@ -1,14 +1,14 @@
 /* =========================================================
-   PROJECT BRIDGE — TRUE 3D CINEMATIC ENGINE
+   PROJECT BRIDGE — TRUE 3D CAMERA TUNNEL ENGINE
    ========================================================= */
 
 :root {
   --bg-top: #020617;
   --bg-mid: #09132b;
   --bg-bot: #0f1f3d;
-  --glass-bg: rgba(11, 20, 38, 0.82);
-  --glass-border: rgba(56, 189, 248, 0.25);
-  --glass-shadow: 0 35px 90px rgba(0, 0, 0, 0.8);
+  --glass-bg: rgba(11, 20, 38, 0.85);
+  --glass-border: rgba(56, 189, 248, 0.28);
+  --glass-shadow: 0 40px 100px rgba(0, 0, 0, 0.85);
   --text-main: #f8fafc;
   --text-muted: #cbd5e1;
   --accent: #38bdf8;
@@ -22,9 +22,9 @@
   --bg-top: #1e40af;
   --bg-mid: #3b82f6;
   --bg-bot: #93c5fd;
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(2, 132, 199, 0.3);
-  --glass-shadow: 0 30px 70px rgba(15, 23, 42, 0.2);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(2, 132, 199, 0.35);
+  --glass-shadow: 0 30px 80px rgba(15, 23, 42, 0.25);
   --text-main: #0f172a;
   --text-muted: #334155;
   --accent: #0284c7;
@@ -90,49 +90,51 @@ html, body {
 }
 .theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-/* 3D Depth Environment Parallax */
-.depth-environment {
+/* 3D Atmosphere Tunnel Layers (True Depth Parallax) */
+.tunnel-space {
   position: fixed;
-  inset: -20vw;
+  inset: -50vw;
   z-index: 1;
   pointer-events: none;
   transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.15, 0.85, 0.35, 1);
 }
-.env-layer {
+.parallax-layer {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 60%);
-  background-size: 100px 100px;
-  opacity: 0.6;
+  background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.12) 0%, transparent 65%);
+  background-size: 140px 140px;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
-/* 3D Camera Stage */
-.camera-stage {
+/* 3D Camera Viewport & Corridor */
+.camera-viewport {
   position: relative;
   z-index: 10;
   width: 100vw;
   height: 100vh;
-  perspective: 1800px;
+  perspective: 1600px;
   perspective-origin: 50% 50%;
   display: grid;
   place-items: center;
-  padding: 5rem 2rem 2rem;
+  overflow: hidden;
 }
 
-.world-container {
+.world-corridor {
   position: relative;
   width: 100%;
-  max-width: 1200px;
-  height: 100%;
-  max-height: 740px;
+  max-width: 1160px;
+  height: 700px;
   transform-style: preserve-3d;
+  /* Smooth camera glide along Z-axis */
+  transition: transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
-/* 3D Cinematic Cards with True Depth Transitions */
+/* Cards Laid Out in True 3D Z-Space */
 .card-3d {
   position: absolute;
-  inset: 0;
+  top: 0; left: 0; right: 0; bottom: 0;
   background: var(--glass-bg);
   backdrop-filter: blur(28px);
   border: 1.5px solid var(--glass-border);
@@ -144,38 +146,30 @@ html, body {
   justify-content: center;
   overflow: hidden;
   
-  /* Initial Off-Screen State (Forward in Z space) */
-  opacity: 0;
+  /* 3D Depth Positioning computed via JS or inline rules */
+  transform-style: preserve-3d;
+  transition: opacity 0.8s ease, filter 0.8s ease;
+  will-change: transform, opacity, filter;
+}
+
+/* Active card is fully opaque and crisp; inactive cards fade into the tunnel */
+.card-3d:not(.active) {
+  opacity: 0.25;
+  filter: blur(8px);
   pointer-events: none;
-  transform: translateZ(800px) scale(1.2) rotateX(-8deg);
-  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
-  will-change: transform, opacity;
 }
 
 .card-3d.active {
   opacity: 1;
+  filter: blur(0px);
   pointer-events: auto;
-  transform: translateZ(0px) scale(1.0) rotateX(0deg);
 }
 
-.card-3d.exit-back {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateZ(-1000px) scale(0.5) rotateX(12deg);
-}
-
-.card-3d.exit-front {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateZ(1200px) scale(1.6) rotateX(-15deg);
-}
-
-/* Layouts */
+/* Layouts & Typography */
 .card-inner { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; }
 .center-align { text-align: center; align-items: center; }
 .split-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: center; }
 
-/* Typography */
 .title-xl { font-size: clamp(3rem, 6.5vw, 5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 1rem; }
 .subtitle-lg { font-size: clamp(1.3rem, 2.5vw, 1.8rem); font-weight: 500; color: var(--text-muted); margin-bottom: 1.5rem; }
 .authors { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 2.5rem; }
@@ -186,14 +180,12 @@ h3 { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 
 .body-txt { font-size: 1.1rem; line-height: 1.65; color: var(--text-muted); margin-bottom: 1.2rem; }
 .body-txt.lead { color: var(--text-main); font-weight: 500; }
 
-/* Badges */
 .badge { display: inline-block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.4rem 0.95rem; border-radius: 999px; margin-bottom: 1rem; background: var(--panel); border: 1px solid var(--glass-border); }
 .accent-badge { color: var(--accent); }
 .warn-badge { color: var(--warn); }
 .danger-badge { color: var(--danger); }
 .success-badge { color: var(--success); }
 
-/* Lists & Grid Components */
 .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
 .bullet-list li { position: relative; padding-left: 1.5rem; font-size: 1.05rem; line-height: 1.5; color: var(--text-muted); }
 .bullet-list li::before { content: "→"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
@@ -217,12 +209,10 @@ h3 { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 
 .specs-table div { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--glass-border); border-radius: 14px; padding: 0.7rem 1rem; font-size: 1rem; }
 .total-row { border-color: var(--success) !important; background: rgba(52, 211, 153, 0.1) !important; font-weight: 700; }
 
-/* Media & QR */
 .media-box { width: 100%; aspect-ratio: 4/3; border-radius: 22px; overflow: hidden; border: 1.5px solid var(--glass-border); background: var(--panel); }
 .media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qr-container { max-width: 320px; aspect-ratio: 1/1; margin: 0 auto; }
+.qr-container { max-width: 300px; aspect-ratio: 1/1; margin: 0 auto; }
 
-/* Interactive Elements & Buttons */
 .btn-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.8rem; }
 .center-btns { justify-content: center; }
 
