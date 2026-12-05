@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJECT BRIDGE — RANDOMIZED 3D EXIT ENGINE
+   PROJECT BRIDGE — 4.5s CINEMATIC CONTROLLER
    ========================================================= */
 
 let currentSlideIdx = 1;
@@ -30,18 +30,17 @@ function triggerSlideTransition(direction) {
     return;
   }
 
-  // RANDOMIZED LEFT OR RIGHT 3D EXIT FOR CURRENT CARD
-  const randomDirection = Math.random() < 0.5 ? -1 : 1;
-  const exitX = randomDirection * 140; // percentage vw off screen
-  const exitRotY = randomDirection * 45;
-  const exitRotZ = randomDirection * 20;
+  // Randomized Left/Right exit with deep Z translation (4.5s duration)
+  const randomDir = Math.random() < 0.5 ? -1 : 1;
+  const exitX = randomDir * 180; 
+  const exitRotY = randomDir * 60;
+  const exitRotZ = randomDir * 30;
 
   currentCard.classList.remove("active");
-  currentCard.style.transform = `translateX(${exitX}vw) translateZ(-800px) rotateY(${exitRotY}deg) rotateZ(${exitRotZ}deg) scale(0.5)`;
+  currentCard.style.transform = `translateX(${exitX}vw) translateZ(-1400px) rotateY(${exitRotY}deg) rotateZ(${exitRotZ}deg) scale(0.3)`;
   currentCard.style.opacity = "0";
-  currentCard.style.filter = "blur(16px)";
+  currentCard.style.filter = "blur(20px)";
 
-  // Next card surges in from 3D depth smoothly
   nextCard.style.transform = "translateZ(0px) scale(1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translateX(0px)";
   nextCard.style.opacity = "1";
   nextCard.style.filter = "blur(0px)";
@@ -52,12 +51,11 @@ function triggerSlideTransition(direction) {
   updateForestParallax(currentSlideIdx);
 
   setTimeout(() => {
-    // Reset current card styles after transition finishes so it's clean for next time
     currentCard.style.transform = "";
     currentCard.style.opacity = "";
     currentCard.style.filter = "";
     isBusy = false;
-  }, 1600); // Matches the 1.6s CSS transition
+  }, 4500); // Perfectly synced with 4.5s CSS transition
 }
 
 function updateForestParallax(idx) {
@@ -65,7 +63,7 @@ function updateForestParallax(idx) {
   const layers = document.querySelectorAll(".forest-layer");
   layers.forEach(layer => {
     const depth = parseFloat(layer.getAttribute("data-depth"));
-    layer.style.transform = `translateZ(${factor * depth * -500}px) scale(${1 + factor * 0.2}) translateXi`;
+    layer.style.transform = `translateZ(${factor * depth * -800}px) scale(${1 + factor * 0.3})`;
   });
 }
 
