@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJECT BRIDGE — 4.5s CINEMATIC Z-AXIS DRIFT ENGINE
+   PROJECT BRIDGE — 4.5s CINEMATIC MULTI-DEPTH PARALLAX ENGINE
    ========================================================= */
 
 :root {
@@ -90,10 +90,10 @@ html, body {
 }
 .theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-/* Forest Parallax Atmosphere Layers */
+/* Multi-Depth Forest Atmosphere Layers */
 .forest-atmosphere {
   position: fixed;
-  inset: -50vw;
+  inset: -60vw;
   z-index: 1;
   pointer-events: none;
   transform-style: preserve-3d;
@@ -108,7 +108,7 @@ html, body {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 150%;
+  width: 160%;
   max-width: none;
   height: auto;
   transform: translateX(-50%);
@@ -136,10 +136,7 @@ html, body {
   transform-style: preserve-3d;
 }
 
-/* 
-   SLOW 4.5s 3D CARD TRANSITION:
-   - Cards travel far into depth and sweep off-screen left/right randomly.
-*/
+/* 4.5s Slow 3D Card Transition */
 .card-3d {
   position: absolute;
   inset: 0;
