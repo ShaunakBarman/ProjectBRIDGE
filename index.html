@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project BRIDGE | Cinematic 3D Experience</title>
+  <title>Project BRIDGE | True 3D Camera Tunnel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <!-- HUD Controls -->
   <header class="hud">
     <div class="hud-left">
-      <span class="brand-pill">PROJECT BRIDGE • 3D CINEMATIC</span>
+      <span class="brand-pill">PROJECT BRIDGE • 3D TUNNEL</span>
       <span class="stage-counter" id="stageCounter">01 / 11</span>
     </div>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle Atmosphere">
@@ -23,31 +23,31 @@
     </button>
   </header>
 
-  <!-- 3D Parallax Atmosphere Background -->
-  <div class="depth-environment" id="depthEnvironment">
-    <div class="env-layer layer-deep" data-depth="0.1"></div>
-    <div class="env-layer layer-mid" data-depth="0.3"></div>
-    <div class="env-layer layer-near" data-depth="0.6"></div>
+  <!-- 3D Parallax Atmosphere Layers (Moving in Z-Space) -->
+  <div class="tunnel-space" id="tunnelSpace">
+    <div class="parallax-layer layer-far" data-depth="0.2"></div>
+    <div class="parallax-layer layer-mid" data-depth="0.5"></div>
+    <div class="parallax-layer layer-near" data-depth="0.9"></div>
   </div>
 
-  <!-- 3D Camera Stage -->
-  <main class="camera-stage">
-    <div class="world-container" id="worldContainer">
+  <!-- 3D Camera Stage & World Corridor -->
+  <main class="camera-viewport">
+    <div class="world-corridor" id="worldCorridor">
 
-      <!-- SLIDE 1: TITLE -->
-      <section class="card-3d active" data-index="1">
+      <!-- STAGE 1: TITLE -->
+      <section class="card-3d" data-index="1">
         <div class="card-inner center-align">
           <span class="badge accent-badge">GEMS Global Innovation Challenge 2026</span>
           <h1 class="title-xl">PROJECT BRIDGE</h1>
-          <p class="subtitle-lg">“Bridging the gap between farmers and weather.”</p>
-          <p class="authors">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong></p>
+          <p class="subtitle-lg">“Bridging the gap between farmers and weather.”[cite: 1]</p>
+          <p class="authors">Innovators: <strong>Rigved Sharma</strong> &amp; <strong>Shaunak Barman</strong>[cite: 1]</p>
           <div class="btn-cluster">
-            <button class="btn btn-primary btn-glow" onclick="advanceSlide(1)">Enter 3D Experience ➔</button>
+            <button class="btn btn-primary btn-glow" onclick="moveCamera(1)">Enter 3D Experience ➔</button>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 2: NORTHERN GHANA -->
+      <!-- STAGE 2: NORTHERN GHANA -->
       <section class="card-3d" data-index="2">
         <div class="card-inner split-grid">
           <div class="media-box">
@@ -56,20 +56,20 @@
           <div class="content-box">
             <span class="badge warn-badge">Real-World Evidence • Northern Ghana</span>
             <h2>The Timing of Fertilizer Became a Gamble</h2>
-            <p class="body-txt">Smallholder farmers applied costly fertilizer, only for unexpected heavy rain to wash it away hours later. During dry spells, they couldn’t apply it when needed.</p>
+            <p class="body-txt">Smallholder farmers applied costly fertilizer, only for unexpected heavy rain to wash it away hours later. During dry spells, they couldn’t apply it when needed[cite: 2].</p>
             <div class="stat-highlight">
               <span class="big-num">6 → 2</span>
-              <span class="stat-desc">Expected harvest of 6 bags per acre collapsed to about <strong>2 bags per acre</strong> in a single season.</span>
+              <span class="stat-desc">Expected harvest of 6 bags per acre collapsed to about <strong>2 bags per acre</strong> in a single season[cite: 2].</span>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="advanceSlide(1)">Next Slide →</button>
+              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 3: ZIMBABWE -->
+      <!-- STAGE 3: ZIMBABWE -->
       <section class="card-3d" data-index="3">
         <div class="card-inner split-grid">
           <div class="media-box">
@@ -77,68 +77,68 @@
           </div>
           <div class="content-box">
             <span class="badge warn-badge">Climate Volatility • Zimbabwe (World Bank)</span>
-            <h2>Severe Drought One Year. Record Flood The Next.</h2>
-            <p class="body-txt">World Bank analysis reveals extreme climate unpredictability destroys seasonal planning.</p>
+            <h2>Severe Drought One Year. Record Flood The Next.[cite: 3]</h2>
+            <p class="body-txt">World Bank analysis reveals extreme climate unpredictability destroys seasonal planning[cite: 3].</p>
             <div class="stats-row">
               <div class="mini-card">
                 <strong>34%</strong>
-                <span>Crop losses from severe flooding</span>
+                <span>Crop losses from severe flooding[cite: 3]</span>
               </div>
               <div class="mini-card">
                 <strong>48%</strong>
-                <span>Losses tied to waterlogged soils</span>
+                <span>Losses tied to waterlogged soils[cite: 3]</span>
               </div>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="advanceSlide(1)">Next Slide →</button>
+              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 4: THE PROBLEM -->
+      <!-- STAGE 4: THE PROBLEM -->
       <section class="card-3d" data-index="4">
         <div class="card-inner">
           <span class="badge danger-badge">The Core Problem</span>
-          <h2>The Farm Is Where the Risk Occurs. The Data Isn’t There.</h2>
-          <p class="body-txt lead">Smallholder farmers make high-stakes decisions without localized field data:</p>
+          <h2>The Farm Is Where the Risk Occurs. The Data Isn’t There.[cite: 4]</h2>
+          <p class="body-txt lead">Smallholder farmers make high-stakes decisions without localized field data[cite: 4]:</p>
           <ul class="bullet-list">
-            <li>When to plant &amp; when to irrigate</li>
-            <li>When to apply inputs &amp; when to spray</li>
-            <li>When to protect crops from sudden localized weather extremes</li>
+            <li>When to plant &amp; when to irrigate[cite: 4]</li>
+            <li>When to apply inputs &amp; when to spray[cite: 4]</li>
+            <li>When to protect crops from sudden localized weather extremes[cite: 4]</li>
           </ul>
-          <p class="body-txt">Existing weather forecasts cover broad 12km regional grids—completely disconnected from individual soil realities.</p>
+          <p class="body-txt">Existing weather forecasts cover broad 12km regional grids—completely disconnected from individual soil realities[cite: 4].</p>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="advanceSlide(1)">Next Slide →</button>
+            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="moveCamera(1)">Next Slide →</button>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 5: INFRASTRUCTURE & SATELLITE FAILURES -->
+      <!-- STAGE 5: INFRASTRUCTURE & SATELLITE FAILURES -->
       <section class="card-3d" data-index="5">
         <div class="card-inner">
           <span class="badge danger-badge">Why Traditional Systems Fail</span>
-          <h2>Cost Barriers &amp; Satellite Blind Spots</h2>
+          <h2>Cost Barriers &amp; Satellite Blind Spots[cite: 6, 8]</h2>
           <div class="grid-2">
             <div class="panel-box">
               <h3>Prohibitive Cost</h3>
-              <p>Covering Africa with WMO-grade stations costs ~$284.7M, and radar costs $5.69B. Traditional ground station rollout is financially impossible at scale.</p>
+              <p>Covering Africa with WMO-grade stations costs ~$284.7M, and radar costs $5.69B[cite: 6]. Traditional ground station rollout is financially impossible at scale[cite: 6].</p>
             </div>
             <div class="panel-box">
               <h3>Satellite Blindness</h3>
-              <p>Satellites see cloud tops, not soil moisture beneath crop canopies. Thick clouds often drop zero rain, while regional averages miss local frost pockets.</p>
+              <p>Satellites see cloud tops, not soil moisture beneath crop canopies[cite: 8]. Thick clouds often drop zero rain, while regional averages miss local frost pockets[cite: 8].</p>
             </div>
           </div>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="advanceSlide(1)">Discover Solution →</button>
+            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="moveCamera(1)">Discover Solution →</button>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 6: OUR SOLUTION -->
+      <!-- STAGE 6: OUR SOLUTION -->
       <section class="card-3d" data-index="6">
         <div class="card-inner split-grid">
           <div class="media-box">
@@ -146,22 +146,22 @@
           </div>
           <div class="content-box">
             <span class="badge success-badge">Our Innovation</span>
-            <h2>A $30 Soil Sensor Beats a $400M Satellite</h2>
-            <p class="body-txt">Project BRIDGE is a compact, solar-powered micro-weather station placed directly in the farm soil.</p>
+            <h2>A $30 Soil Sensor Beats a $400M Satellite[cite: 8, 10]</h2>
+            <p class="body-txt">Project BRIDGE is a compact, solar-powered micro-weather station placed directly in the farm soil[cite: 8, 10].</p>
             <ul class="bullet-list">
-              <li>Measures exact root-zone soil moisture and temperature in real-time</li>
-              <li>Provides 1-minute live rain &amp; wind alerts</li>
-              <li>Multi-language visual display requiring zero smartphone literacy</li>
+              <li>Measures exact root-zone soil moisture and temperature in real-time[cite: 8]</li>
+              <li>Provides 1-minute live rain &amp; wind alerts[cite: 8]</li>
+              <li>Multi-language visual display requiring zero smartphone literacy[cite: 10]</li>
             </ul>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="advanceSlide(1)">Hardware Breakdown →</button>
+              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="moveCamera(1)">Hardware Breakdown →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 7: HARDWARE & PRICING -->
+      <!-- STAGE 7: HARDWARE & PRICING -->
       <section class="card-3d" data-index="7">
         <div class="card-inner split-grid">
           <div class="media-box">
@@ -169,48 +169,48 @@
           </div>
           <div class="content-box">
             <span class="badge success-badge">Unit Economics</span>
-            <h2>~$33 Mass-Produced Component Breakdown</h2>
+            <h2>~$33 Mass-Produced Component Breakdown[cite: 9, 12]</h2>
             <div class="specs-table">
-              <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong></div>
-              <div><span>Solar Power Panel</span><strong>$14.00</strong></div>
-              <div><span>Anemometer &amp; Sensors</span><strong>$9.80</strong></div>
-              <div class="total-row"><span>Total Component Cost</span><strong>~ $33</strong></div>
+              <div><span>Micro:bit Kit (Wi-Fi/BT)</span><strong>$19–$24</strong>[cite: 9]</div>
+              <div><span>Solar Power Panel</span><strong>$14.00</strong>[cite: 9]</div>
+              <div><span>Anemometer &amp; Sensors</span><strong>$9.80</strong>[cite: 9]</div>
+              <div class="total-row"><span>Total Component Cost</span><strong>~ $33</strong>[cite: 9, 12]</div>
             </div>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="advanceSlide(1)">Adoption &amp; Trust →</button>
+              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="moveCamera(1)">Adoption &amp; Trust →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 8: ADOPTION & TRUST -->
+      <!-- STAGE 8: ADOPTION & TRUST -->
       <section class="card-3d" data-index="8">
         <div class="card-inner">
           <span class="badge warn-badge">Overcoming Real Barriers</span>
-          <h2>Tackling Farmer Hesitancy &amp; Upfront Cost</h2>
+          <h2>Tackling Farmer Hesitancy &amp; Upfront Cost[cite: 10, 13]</h2>
           <div class="grid-3">
             <div class="panel-box">
               <h3>1. Tech Hesitancy</h3>
-              <p>No apps or smartphones required. Visual, intuitive multi-language alerts right on the local device screen.</p>
+              <p>No apps or smartphones required. Visual, intuitive multi-language alerts right on the local device screen[cite: 10].</p>
             </div>
             <div class="panel-box">
               <h3>2. Upfront Cost</h3>
-              <p>Smallholders have no spare cash. BRIDGE units are bundled directly into regional agricultural loans.</p>
+              <p>Smallholders have no spare cash. BRIDGE units are bundled directly into regional agricultural loans[cite: 13].</p>
             </div>
             <div class="panel-box">
               <h3>3. Bank Trust</h3>
-              <p>Leveraging existing trusted bank relationships to validate and distribute hardware seamlessly.</p>
+              <p>Leveraging existing trusted bank relationships to validate and distribute hardware seamlessly[cite: 13].</p>
             </div>
           </div>
           <div class="btn-cluster">
-            <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-            <button class="btn btn-primary" onclick="advanceSlide(1)">Business Model →</button>
+            <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+            <button class="btn btn-primary" onclick="moveCamera(1)">Business Model →</button>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 9: BUSINESS MODEL -->
+      <!-- STAGE 9: BUSINESS MODEL -->
       <section class="card-3d" data-index="9">
         <div class="card-inner split-grid">
           <div class="media-box">
@@ -218,21 +218,21 @@
           </div>
           <div class="content-box">
             <span class="badge success-badge">Scalable Ecosystem</span>
-            <h2>The Bank, Farmer &amp; Team BRIDGE Loop</h2>
+            <h2>The Bank, Farmer &amp; Team BRIDGE Loop[cite: 13]</h2>
             <ul class="bullet-list">
-              <li><strong>Partner Banks:</strong> Bundle BRIDGE with loans, reducing default risk from weather disasters.</li>
-              <li><strong>Farmers:</strong> Get reliable harvests and protected crop yields without upfront hardware risk.</li>
-              <li><strong>Team BRIDGE:</strong> Earns per unit from bank scale-outs, fueling expansion.</li>
+              <li><strong>Partner Banks:</strong> Bundle BRIDGE with loans, reducing default risk from weather disasters[cite: 13].</li>
+              <li><strong>Farmers:</strong> Get reliable harvests and protected crop yields without upfront hardware risk[cite: 13].</li>
+              <li><strong>Team BRIDGE:</strong> Earns per unit from bank scale-outs, fueling expansion[cite: 13].</li>
             </ul>
             <div class="btn-cluster">
-              <button class="btn btn-glass" onclick="advanceSlide(-1)">← Back</button>
-              <button class="btn btn-primary" onclick="advanceSlide(1)">Trust Checkpoint →</button>
+              <button class="btn btn-glass" onclick="moveCamera(-1)">← Back</button>
+              <button class="btn btn-primary" onclick="moveCamera(1)">Trust Checkpoint →</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- SLIDE 10: TRUST CHECKPOINT -->
+      <!-- STAGE 10: TRUST CHECKPOINT -->
       <section class="card-3d" data-index="10">
         <div class="card-inner center-align">
           <span class="badge accent-badge">Live Interactive Checkpoint</span>
@@ -255,7 +255,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 11: FINAL DESTINATION -->
+      <!-- STAGE 11: FINAL DESTINATION -->
       <section class="card-3d" data-index="11">
         <div class="card-inner split-grid">
           <div class="media-box qr-container">
@@ -265,10 +265,10 @@
             <span class="badge success-badge">Journey Complete</span>
             <h2>Thank You for Crossing the BRIDGE</h2>
             <div class="receipt-card" id="verdictReceipt">Response logged successfully for GIC 2026 judges.</div>
-            <p class="body-txt">Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School by submitting official feedback:</p>
+            <p class="body-txt">Help Rigved Sharma &amp; Shaunak Barman represent New Millennium School by submitting official feedback[cite: 1]:</p>
             <div class="btn-cluster">
               <a href="https://forms.cloud.microsoft/r/TNJf25W2vm" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">
-                Open Microsoft Form ↗
+                Open Microsoft Form ↗[cite: 14]
               </a>
               <button class="btn btn-glass" onclick="resetJourney()">↺ Restart Journey</button>
             </div>
