@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJECT BRIDGE — BUTTERY SMOOTH 3D RANDOMIZED EXIT ENGINE
+   PROJECT BRIDGE — 4.5s CINEMATIC Z-AXIS DRIFT ENGINE
    ========================================================= */
 
 :root {
@@ -90,10 +90,10 @@ html, body {
 }
 .theme-toggle:hover { transform: translateY(-2px); border-color: var(--accent); }
 
-/* Forest Atmosphere Layers */
+/* Forest Parallax Atmosphere Layers */
 .forest-atmosphere {
   position: fixed;
-  inset: -40vw;
+  inset: -50vw;
   z-index: 1;
   pointer-events: none;
   transform-style: preserve-3d;
@@ -101,14 +101,14 @@ html, body {
 .forest-layer {
   position: absolute;
   inset: 0;
-  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 4.5s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 .forest-layer img {
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: 140%;
+  width: 150%;
   max-width: none;
   height: auto;
   transform: translateX(-50%);
@@ -121,7 +121,7 @@ html, body {
   z-index: 10;
   width: 100vw;
   height: 100vh;
-  perspective: 2200px;
+  perspective: 2400px;
   perspective-origin: 50% 50%;
   display: grid;
   place-items: center;
@@ -137,9 +137,8 @@ html, body {
 }
 
 /* 
-   3D CARD STYLES & BUTTERY SMOOTH TIMING
-   - Duration slowed to 1.6s for cinematic, un-rushed weight
-   - Hardware accelerated with will-change and backface-visibility
+   SLOW 4.5s 3D CARD TRANSITION:
+   - Cards travel far into depth and sweep off-screen left/right randomly.
 */
 .card-3d {
   position: absolute;
@@ -159,13 +158,12 @@ html, body {
   backface-visibility: hidden;
   transform-origin: center center;
   
-  /* Initial Off-Screen Incoming State */
   opacity: 0;
   pointer-events: none;
-  transform: translateZ(1200px) scale(1.4) rotateX(-15deg);
-  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease, filter 1.2s ease;
+  transform: translateZ(1600px) scale(1.6) rotateX(-20deg);
+  transition: transform 4.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 3.5s ease, filter 3.5s ease;
   will-change: transform, opacity, filter;
-  filter: blur(14px);
+  filter: blur(16px);
 }
 
 .card-3d.active {
@@ -175,7 +173,7 @@ html, body {
   filter: blur(0px);
 }
 
-/* Fullscreen Photo Slides (Slide 1 & 2) */
+/* Fullscreen Photo Slides */
 .card-3d.fullscreen-photo {
   padding: 0;
   background: #000;
@@ -227,18 +225,9 @@ h3 { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 
 .panel-box { background: var(--panel); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.4rem; }
 .panel-box p { font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); }
 
-.stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1.2rem 0; }
-.mini-card { background: var(--panel); border: 1px solid var(--glass-border); border-radius: 18px; padding: 1.2rem; }
-.mini-card strong { display: block; font-size: 2.2rem; font-weight: 800; color: var(--warn); margin-bottom: 0.3rem; }
-.mini-card span { font-size: 0.95rem; color: var(--text-muted); }
-
 .specs-table { display: flex; flex-direction: column; gap: 0.65rem; margin: 1.2rem 0; }
 .specs-table div { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--glass-border); border-radius: 14px; padding: 0.7rem 1rem; font-size: 1rem; }
 .total-row { border-color: var(--success) !important; background: rgba(52, 211, 153, 0.1) !important; font-weight: 700; }
-
-.media-box { width: 100%; aspect-ratio: 4/3; border-radius: 22px; overflow: hidden; border: 1.5px solid var(--glass-border); background: var(--panel); }
-.media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qr-container { max-width: 280px; aspect-ratio: 1/1; margin: 0 auto; }
 
 .btn-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.8rem; }
 .center-btns { justify-content: center; }
@@ -261,6 +250,5 @@ h3 { font-size: 1.25rem; font-weight: 700; color: var(--accent); margin-bottom: 
 
 @media (max-width: 950px) {
   .card-3d { padding: 2rem; max-height: 85vh; overflow-y: auto; }
-  .split-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 1.2rem; }
-  .media-box { aspect-ratio: 16/9; max-height: 200px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 1.2rem; }
 }
