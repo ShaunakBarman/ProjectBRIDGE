@@ -1,15 +1,13 @@
 /* =========================================================
-   PROJECT BRIDGE — TRUE 3D CAMERA TUNNEL CONTROLLER
+   PROJECT BRIDGE — 3D WIND-TWIST CONTROLLER
    ========================================================= */
 
-let currentStage = 1;
-const totalStages = 11;
-const spacingZ = 2200; // Distance between cards along the Z tunnel
-let isTransitioning = false;
+let currentCardIdx = 1;
+const totalCards = 11;
+let isAnimating = false;
 
 const stageCounter = document.getElementById("stageCounter");
-const worldCorridor = document.getElementById("worldCorridor");
-const parallaxLayers = document.querySelectorAll(".parallax-layer");
+const windEnvironment = document.getElementById("windEnvironment");
 
 const sessionData = {
   role: "Student",
@@ -17,52 +15,45 @@ const sessionData = {
   timestamp: null
 };
 
-// Initialize 3D positions of all cards along the Z tunnel
-function initTunnel() {
-  const cards = document.querySelectorAll(".card-3d");
-  cards.forEach((card, index) => {
-    const zPos = -index * spacingZ;
-    card.style.transform = `translateZ(${zPos}px)`;
-  });
-  updateCamera();
-}
+function twistToCard(direction) {
+  if (isAnimating) return;
+  const targetIdx = currentCardIdx + direction;
+  if (targetIdx < 1 || targetIdx > totalCards || targetIdx === currentCardIdx) return;
 
-function moveCamera(direction) {
-  if (isTransitioning) return;
-  const target = currentStage + direction;
-  if (target < 1 || target > totalStages || target === currentStage) return;
+  isAnimating = true;
 
-  isTransitioning = true;
-  currentStage = target;
-  stageCounter.textContent = `${String(currentStage).padStart(2, '0')} / ${totalStages}`;
+  const currentEl = document.querySelector(`.card-3d[data-index="${currentCardIdx}"]`);
+  const nextEl = document.querySelector(`.card-3d[data-index="${targetIdx}"]`);
 
-  updateCamera();
+  if (!nextEl) {
+    isAnimating = false;
+    return;
+  }
+
+  // Current card twists and exits (forward if going back, backward if going next)
+  currentEl.classList.remove("active");
+  if (direction > 0) {
+    currentEl.classList.add("exit-wind-backward"); // Recedes into depth twisting
+  } else {
+    currentEl.classList.add("exit-wind-forward");  // Flies forward past camera
+  }
+
+  // Next card surges in from deep 3D space
+  nextEl.classList.add("active");
+  currentCardIdx = targetIdx;
+
+  stageCounter.textContent = `${String(currentCardIdx).padStart(2, '0')} / ${totalCards}`;
+  updateWindParallax(currentCardIdx);
 
   setTimeout(() => {
-    isTransitioning = false;
-  }, 1300);
+    currentEl.classList.remove("exit-wind-forward", "exit-wind-backward");
+    isAnimating = false;
+  }, 1250);
 }
 
-function updateCamera() {
-  // Calculate camera translation along Z-axis
-  const cameraZ = (currentStage - 1) * spacingZ;
-  worldCorridor.style.transform = `translateZ(${cameraZ}px)`;
-
-  // Update active status on cards
-  document.querySelectorAll(".card-3d").forEach((card, index) => {
-    if (index + 1 === currentStage) {
-      card.classList.add("active");
-    } else {
-      card.classList.remove("active");
-    }
-  });
-
-  // Parallax shift for atmosphere layers based on depth
-  parallaxLayers.forEach(layer => {
-    const depth = parseFloat(layer.getAttribute("data-depth"));
-    const layerZ = cameraZ * depth;
-    layer.style.transform = `translateZ(${layerZ}px) scale(${1 + (currentStage - 1) * 0.05})`;
-  });
+function updateWindParallax(idx) {
+  const factor = (idx - 1) / (totalCards - 1);
+  windEnvironment.style.transform = `translateZ(${factor * -350}px) scale(${1 + factor * 0.25}) rotateZ(${factor * 5}deg)`;
 }
 
 /* Theme Toggle */
@@ -102,18 +93,12 @@ function recordVerdict(isTrusted) {
   logs.push({ ...sessionData });
   localStorage.setItem("bridge_gic_logs", JSON.stringify(logs));
 
-  moveCamera(1);
+  twistToCard(1);
 }
 
 function resetJourney() {
-  currentStage = 1;
-  updateCamera();
+  location.reload();
 }
 
-// Initialize tunnel on load
-window.addEventListener("DOMContentLoaded", () => {
-  initTunnel();
-});
-
-// Block manual scrolling to preserve immersive camera control
+// Block manual scrolling to lock the 3D cinematic camera
 window.addEventListener("wheel", e => e.preventDefault(), { passive: false });
