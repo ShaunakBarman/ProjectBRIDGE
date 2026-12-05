@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJECT BRIDGE — 4.5s CINEMATIC CONTROLLER
+   PROJECT BRIDGE — 4.5s PROPORTIONAL PARALLAX CONTROLLER
    ========================================================= */
 
 let currentSlideIdx = 1;
@@ -7,7 +7,6 @@ const totalSlideCount = 11;
 let isBusy = false;
 
 const stageCounter = document.getElementById("stageCounter");
-const forestAtmosphere = document.getElementById("forestAtmosphere");
 
 const sessionData = {
   role: "Student",
@@ -30,7 +29,7 @@ function triggerSlideTransition(direction) {
     return;
   }
 
-  // Randomized Left/Right exit with deep Z translation (4.5s duration)
+  // Randomized Left/Right exit for card
   const randomDir = Math.random() < 0.5 ? -1 : 1;
   const exitX = randomDir * 180; 
   const exitRotY = randomDir * 60;
@@ -48,7 +47,9 @@ function triggerSlideTransition(direction) {
 
   currentSlideIdx = targetIdx;
   stageCounter.textContent = `${String(currentSlideIdx).padStart(2, '0')} / ${totalSlideCount}`;
-  updateForestParallax(currentSlideIdx);
+  
+  // Proportional Forest Parallax Gliding (Near 60%, Mid 40%, Far 10%)
+  updateProportionalParallax(currentSlideIdx);
 
   setTimeout(() => {
     currentCard.style.transform = "";
@@ -58,12 +59,17 @@ function triggerSlideTransition(direction) {
   }, 4500); // Perfectly synced with 4.5s CSS transition
 }
 
-function updateForestParallax(idx) {
-  const factor = (idx - 1) / (totalSlideCount - 1);
+function updateProportionalParallax(idx) {
+  const progress = (idx - 1) / (totalSlideCount - 1);
   const layers = document.querySelectorAll(".forest-layer");
+
   layers.forEach(layer => {
-    const depth = parseFloat(layer.getAttribute("data-depth"));
-    layer.style.transform = `translateZ(${factor * depth * -800}px) scale(${1 + factor * 0.3})`;
+    const depthRatio = parseFloat(layer.getAttribute("data-parallax"));
+    // Proportional horizontal glide + Z depth shift
+    const xGlide = progress * depthRatio * -120; // percentage shift
+    const zShift = progress * depthRatio * -900;
+    
+    layer.style.transform = `translateX(calc(-50% + ${xGlide}%)) translateZ(${zShift}px) scale(${1 + progress * 0.25})`;
   });
 }
 
