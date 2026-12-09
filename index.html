@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Project BRIDGE — Interactive Field Weather Simulation</title>
+  <title>Project BRIDGE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -29,13 +29,13 @@
   </header>
 
   <main>
-    <!-- SIMULATION 1: NORTHERN GHANA -->
+        <!-- SIMULATION 1: NORTHERN GHANA (FERTILISER TIMING) -->
     <section id="sim-ghana" class="sim-viewport">
       <div class="sim-container">
         <div class="sim-top-bar">
           <div>
             <span class="tag tag-accent">Northern Ghana</span>
-            <h2>Previous Week Rain → Planting Choice → Sudden Drought</h2>
+            <h2>Nice Weather → Apply Fertiliser → Washout &amp; Crop Fungus</h2>
           </div>
           <div class="sim-actions-top">
             <span class="status-pill" id="ghanaStatus">Idle</span>
@@ -50,27 +50,27 @@
             <video id="ghanaVideo3" class="sim-video" src="assets/ghana-3.mp4" playsinline preload="metadata"></video>
 
             <div class="video-placeholder" id="ghanaPlaceholder">
-              <div class="placeholder-act" id="ghanaActTitle">Northern Ghana Field Scene</div>
+              <div class="placeholder-act" id="ghanaActTitle">Ghana Fertiliser Scene</div>
               <p>Place <code>ghana-1.mp4</code>, <code>ghana-2.mp4</code>, and <code>ghana-3.mp4</code> in <code>assets/</code>.</p>
             </div>
 
-            <!-- Centered Start Button (Disappears when clicked) -->
+            <!-- Centered Start Button (Disappears on click) -->
             <button type="button" class="center-start-btn" id="ghanaStart">
               Start Simulation
             </button>
 
-            <!-- Pauses Here After Clip 1: Previous Week Everyday Rain Calendar -->
-            <div class="rain-calendar-popup" id="ghanaRainPopup" aria-hidden="true">
-              <div class="rain-pop-top">
-                <div>
-                  <span class="rain-pop-tag">Paused • Make Your Decision Below</span>
-                  <h4>Previous Week Calendar (Everyday Rain)</h4>
-                </div>
+            <!-- Pauses After Clip 1: Apply Fertiliser Pop-Up -->
+            <div class="fertiliser-popup" id="ghanaFertiliserPopup" aria-hidden="true">
+              <div class="fertiliser-card">
+                <h4>Weather Looks Nice</h4>
+                <p>Apply fertiliser now?</p>
+                <button type="button" class="btn btn-primary" id="ghanaApplyFertBtn">
+                  Apply Fertiliser
+                </button>
               </div>
-              <div class="rain-days-grid" id="ghanaRainGrid"></div>
             </div>
 
-            <!-- Pop-Up Between Clip 2 and Clip 3 -->
+            <!-- Pop-Up After Applying Fertiliser -->
             <div class="days-later-popup" id="ghanaDaysPopup" aria-hidden="true">
               <div class="days-later-card">
                 <span>After a few days...</span>
@@ -84,16 +84,12 @@
         </div>
 
         <div class="sim-bottom-row">
-          <div class="choice-buttons" id="ghanaChoiceBar">
-            <button type="button" class="btn btn-primary" id="ghanaPlant">Plant Now</button>
-            <button type="button" class="btn btn-ghost" id="ghanaWait">Wait</button>
-          </div>
           <div class="sim-result" id="ghanaResult"></div>
         </div>
       </div>
     </section>
 
-    <!-- SIMULATION 2: ZIMBABWE -->
+    <!-- SIMULATION 2: ZIMBABWE (CALENDAR & PLANTING) -->
     <section id="sim-zimbabwe" class="sim-viewport">
       <div class="sim-container">
         <div class="sim-top-bar">
@@ -118,7 +114,7 @@
               <p>Place <code>zimbabwe-1.mp4</code>, <code>zimbabwe-2.mp4</code>, and <code>zimbabwe-3.mp4</code> in <code>assets/</code>.</p>
             </div>
 
-            <!-- Centered Start Button (Disappears when clicked) -->
+            <!-- Centered Start Button (Disappears on click) -->
             <button type="button" class="center-start-btn" id="zimbabweStart">
               Start Simulation
             </button>
@@ -156,6 +152,7 @@
         </div>
       </div>
     </section>
+
 
     <!-- CORE PROBLEM & HUMAN IMPACT -->
     <section id="problem" class="band">
