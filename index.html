@@ -28,80 +28,121 @@
     </button>
   </header>
 
-  <main>
+ <main>
     <!-- SIMULATION 1 (FIRST ON PAGE): NORTHERN GHANA -->
-    <section id="sim-ghana" class="band sim-band first-sim">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="tag tag-accent">Simulation 01 • Northern Ghana</span>
-          <h2>Field Weather Simulation: Northern Ghana</h2>
-          <p class="sublead">
-            Click Start Simulation in the center to play the video. After 4 seconds, the 7-day heavy rainfall calendar pops up.
-          </p>
+    <section id="sim-ghana" class="sim-viewport first-sim">
+      <div class="sim-container">
+        <div class="sim-top-bar">
+          <div>
+            <span class="tag tag-accent">Northern Ghana</span>
+            <h2>Previous Heavy Rain → Planting → Sudden Drought</h2>
+          </div>
+          <div class="sim-actions-top">
+            <span class="status-pill" id="ghanaStatus">Idle</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="ghanaReset">Reset</button>
+          </div>
         </div>
 
-        <div class="sim-card reveal" data-sim="ghana">
-          <div class="sim-top-bar">
-            <div>
-              <h3>Northern Ghana — Rainfall &amp; Field Conditions</h3>
-              <p class="sim-sub">Regional forecast vs. ground reality without a field sensor.</p>
-            </div>
-            <div class="sim-actions-top">
-              <span class="status-pill" id="ghanaStatus">Idle</span>
-              <button type="button" class="btn btn-ghost btn-sm" id="ghanaReset">Reset</button>
-            </div>
+        <div class="video-stage">
+          <div class="video-hud">
+            <span id="ghanaClock">0.0s</span>
           </div>
 
-          <div class="video-stage">
-            <div class="video-hud">
-              <span id="ghanaActLabel">Press Start Simulation</span>
-              <span id="ghanaClock">0.0s</span>
+          <div class="video-frame">
+            <video id="ghanaVideo1" class="sim-video" src="assets/ghana-1.mp4" playsinline preload="metadata"></video>
+            <video id="ghanaVideo2" class="sim-video" src="assets/ghana-2.mp4" playsinline preload="metadata"></video>
+            <video id="ghanaVideo3" class="sim-video" src="assets/ghana-3.mp4" playsinline preload="metadata"></video>
+
+            <div class="video-placeholder" id="ghanaPlaceholder">
+              <div class="placeholder-act" id="ghanaActTitle">Northern Ghana</div>
+              <p id="ghanaActDesc"><code>ghana-1.mp4</code>, <code>ghana-2.mp4</code>, <code>ghana-3.mp4</code></p>
             </div>
 
-            <div class="video-frame">
-              <video id="ghanaVideo1" class="sim-video" src="assets/ghana-1.mp4" playsinline preload="metadata"></video>
-              <video id="ghanaVideo2" class="sim-video" src="assets/ghana-2.mp4" playsinline preload="metadata"></video>
-              <video id="ghanaVideo3" class="sim-video" src="assets/ghana-3.mp4" playsinline preload="metadata"></video>
+            <!-- Centered Start Button (Disappears on click) -->
+            <button type="button" class="center-start-btn" id="ghanaStart">
+              Start Simulation
+            </button>
 
-              <div class="video-placeholder" id="ghanaPlaceholder">
-                <div class="placeholder-act" id="ghanaActTitle">Northern Ghana Field Video</div>
-                <p id="ghanaActDesc">Add <code>ghana-1.mp4</code>, <code>ghana-2.mp4</code>, and <code>ghana-3.mp4</code> to <code>assets/</code>.</p>
+            <!-- 7-Day Heavy Rainfall Calendar Pop-Up (Appears after 4s) -->
+            <div class="rain-calendar-popup" id="ghanaRainPopup" aria-hidden="true">
+              <div class="rain-pop-top">
+                <h4>7-Day Rainfall Calendar</h4>
+                <button type="button" class="btn btn-ghost btn-sm" id="ghanaClosePopup">Close</button>
               </div>
+              <div class="rain-days-grid" id="ghanaRainGrid"></div>
+            </div>
+          </div>
 
-              <!-- Centered Start Button (Hidden once clicked) -->
-              <button type="button" class="center-start-btn" id="ghanaStart">
-                ▶ Start Simulation
-              </button>
+          <div class="sim-bar-track">
+            <div class="sim-bar-fill" id="ghanaProgressBar"></div>
+          </div>
+        </div>
 
-              <!-- 7-Day Heavy Rainfall Calendar Pop-Up (Appears after 4s) -->
-              <div class="rain-calendar-popup" id="ghanaRainPopup" aria-hidden="true">
-                <div class="rain-pop-top">
-                  <div>
-                    <span class="rain-pop-tag">4s Alert • 7-Day Rainfall Outlook</span>
-                    <h4>7-Day Heavy Rainfall Calendar</h4>
-                  </div>
-                  <button type="button" class="btn btn-ghost btn-sm" id="ghanaClosePopup">Close</button>
-                </div>
-                <div class="rain-days-grid" id="ghanaRainGrid"></div>
+        <div class="sim-bottom-row">
+          <div class="choice-buttons" id="ghanaChoiceBar">
+            <button type="button" class="btn btn-primary" id="ghanaPlant">Plant Now</button>
+            <button type="button" class="btn btn-ghost" id="ghanaWait">Wait</button>
+          </div>
+          <div class="sim-result" id="ghanaResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATION 2 (BELOW GHANA): ZIMBABWE -->
+    <section id="sim-zimbabwe" class="sim-viewport">
+      <div class="sim-container">
+        <div class="sim-top-bar">
+          <div>
+            <span class="tag tag-warn">Zimbabwe</span>
+            <h2>Previous Heavy Rain → Planting → Sudden Drought</h2>
+          </div>
+          <div class="sim-actions-top">
+            <span class="status-pill" id="zimbabweStatus">Idle</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="zimbabweReset">Reset</button>
+          </div>
+        </div>
+
+        <div class="video-stage">
+          <div class="video-hud">
+            <span id="zimbabweClock">0.0s</span>
+          </div>
+
+          <div class="video-frame">
+            <video id="zimbabweVideo1" class="sim-video" src="assets/zimbabwe-1.mp4" playsinline preload="metadata"></video>
+            <video id="zimbabweVideo2" class="sim-video" src="assets/zimbabwe-2.mp4" playsinline preload="metadata"></video>
+            <video id="zimbabweVideo3" class="sim-video" src="assets/zimbabwe-3.mp4" playsinline preload="metadata"></video>
+
+            <div class="video-placeholder" id="zimbabwePlaceholder">
+              <div class="placeholder-act" id="zimbabweActTitle">Zimbabwe</div>
+              <p id="zimbabweActDesc"><code>zimbabwe-1.mp4</code>, <code>zimbabwe-2.mp4</code>, <code>zimbabwe-3.mp4</code></p>
+            </div>
+
+            <!-- Centered Start Button (Disappears on click) -->
+            <button type="button" class="center-start-btn" id="zimbabweStart">
+              Start Simulation
+            </button>
+
+            <!-- 7-Day Heavy Rainfall Calendar Pop-Up (Appears after 4s) -->
+            <div class="rain-calendar-popup" id="zimbabweRainPopup" aria-hidden="true">
+              <div class="rain-pop-top">
+                <h4>7-Day Rainfall Calendar</h4>
+                <button type="button" class="btn btn-ghost btn-sm" id="zimbabweClosePopup">Close</button>
               </div>
-            </div>
-
-            <div class="sim-bar-track">
-              <div class="sim-bar-fill" id="ghanaProgressBar"></div>
+              <div class="rain-days-grid" id="zimbabweRainGrid"></div>
             </div>
           </div>
 
-          <div class="choice-bar" id="ghanaChoiceBar">
-            <p><strong>Decision:</strong> Plant now or wait?</p>
-            <div class="choice-buttons">
-              <button type="button" class="btn btn-primary" id="ghanaPlant">Plant Now</button>
-              <button type="button" class="btn btn-ghost" id="ghanaWait">Wait</button>
-            </div>
+          <div class="sim-bar-track">
+            <div class="sim-bar-fill" id="zimbabweProgressBar"></div>
           </div>
+        </div>
 
-          <div class="sim-result" id="ghanaResult">
-            Click <strong>Start Simulation</strong> in the center to begin.
+        <div class="sim-bottom-row">
+          <div class="choice-buttons" id="zimbabweChoiceBar">
+            <button type="button" class="btn btn-primary" id="zimbabwePlant">Plant Now</button>
+            <button type="button" class="btn btn-ghost" id="zimbabweWait">Wait</button>
           </div>
+          <div class="sim-result" id="zimbabweResult"></div>
         </div>
       </div>
     </section>
