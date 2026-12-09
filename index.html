@@ -77,7 +77,7 @@
           <span class="tag tag-accent">Simulation 01 • Northern Ghana</span>
           <h2>7-Day Forecast &amp; Choice: Early Rain or Sudden Drought?</h2>
           <p class="sublead">
-            Review the 7-day data and decide whether to plant. Scroll is locked while the 11-second sequence runs.
+            Review the 7-day data and decide whether to plant. Scroll locks while the 3-clip sequence plays.
           </p>
         </div>
 
@@ -105,35 +105,36 @@
 
           <div class="video-stage">
             <div class="video-hud">
-              <span id="ghanaActLabel">Ready (0.0s – 11.0s)</span>
-              <span id="ghanaClock">0.0s / 11.0s</span>
+              <span id="ghanaActLabel">Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)</span>
+              <span id="ghanaClock">Clip 1 / 3</span>
             </div>
 
             <div class="video-frame">
-              <video
-                id="ghanaVideo"
-                class="sim-video"
-                src="assets/ghana-sim.mp4"
-                playsinline
-                preload="metadata"
-              ></video>
+              <video id="ghanaVideo1" class="sim-video" src="assets/ghana-1.mp4" playsinline preload="metadata"></video>
+              <video id="ghanaVideo2" class="sim-video" src="assets/ghana-2.mp4" playsinline preload="metadata"></video>
+              <video id="ghanaVideo3" class="sim-video" src="assets/ghana-3.mp4" playsinline preload="metadata"></video>
 
               <div class="video-placeholder" id="ghanaPlaceholder">
-                <div class="placeholder-act" id="ghanaActTitle">Thoughtful Farmer (0s – 4s)</div>
-                <p id="ghanaActDesc">Place <code>assets/ghana-sim.mp4</code> (11s) in your assets folder. Timeline preview is active.</p>
+                <div class="placeholder-act" id="ghanaActTitle">Clip 1 (4s): Thoughtful Farmer</div>
+                <p id="ghanaActDesc">Add <code>ghana-1.mp4</code> (4s), <code>ghana-2.mp4</code> (4s), and <code>ghana-3.mp4</code> (3s) to <code>assets/</code>.</p>
               </div>
 
-              <!-- Calendar Pop-up during 4s - 8s -->
-              <div class="calendar-overlay" id="ghanaCalendar" aria-hidden="true">
-                <div class="cal-head">FIELD CALENDAR</div>
-                <div class="cal-big">Day 4</div>
-                <div class="cal-caption" id="ghanaCalCaption">Sowing Seeds (4s–8s)</div>
+              <!-- Intermission Pop-Up 1: Calendar (After Clip 1) -->
+              <div class="intermission-modal" id="ghanaPopCalendar" aria-hidden="true">
+                <div class="pop-card">
+                  <div class="pop-header">FIELD CALENDAR</div>
+                  <div class="pop-big">Day 4</div>
+                  <div class="pop-sub" id="ghanaCalCaption">Sowing Seeds Window</div>
+                </div>
               </div>
 
-              <!-- Twist Banner during 8s - 11s -->
-              <div class="twist-overlay" id="ghanaTwist" aria-hidden="true">
-                <strong>Sudden Drought Sets In (8s–11s)</strong>
-                <span>Dry heat stresses topsoil right after sowing.</span>
+              <!-- Intermission Pop-Up 2: After Some Days (After Clip 2) -->
+              <div class="intermission-modal" id="ghanaPopDays" aria-hidden="true">
+                <div class="pop-card pop-card-warn">
+                  <div class="pop-header warn-bg">TIME PASSES</div>
+                  <div class="pop-big">After a Few Days...</div>
+                  <div class="pop-sub">Topsoil moisture begins dropping rapidly</div>
+                </div>
               </div>
             </div>
 
@@ -143,7 +144,7 @@
           </div>
 
           <div class="sim-result" id="ghanaResult">
-            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the 11-second Ghana sequence, then scroll down to the Zimbabwe simulation.
+            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the Ghana sequence, then scroll down to the Zimbabwe simulation.
           </div>
         </div>
       </div>
@@ -156,7 +157,7 @@
           <span class="tag tag-warn">Simulation 02 • Zimbabwe</span>
           <h2>7-Day Forecast &amp; Choice: Calm Skies or Sudden Storm?</h2>
           <p class="sublead">
-            Compare a second field scenario. Scroll is locked while the 11-second sequence runs.
+            Compare a second field scenario. Scroll locks while the 3-clip sequence plays.
           </p>
         </div>
 
@@ -184,35 +185,36 @@
 
           <div class="video-stage">
             <div class="video-hud">
-              <span id="zimbabweActLabel">Ready (0.0s – 11.0s)</span>
-              <span id="zimbabweClock">0.0s / 11.0s</span>
+              <span id="zimbabweActLabel">Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)</span>
+              <span id="zimbabweClock">Clip 1 / 3</span>
             </div>
 
             <div class="video-frame">
-              <video
-                id="zimbabweVideo"
-                class="sim-video"
-                src="assets/zimbabwe-sim.mp4"
-                playsinline
-                preload="metadata"
-              ></video>
+              <video id="zimbabweVideo1" class="sim-video" src="assets/zimbabwe-1.mp4" playsinline preload="metadata"></video>
+              <video id="zimbabweVideo2" class="sim-video" src="assets/zimbabwe-2.mp4" playsinline preload="metadata"></video>
+              <video id="zimbabweVideo3" class="sim-video" src="assets/zimbabwe-3.mp4" playsinline preload="metadata"></video>
 
               <div class="video-placeholder" id="zimbabwePlaceholder">
-                <div class="placeholder-act" id="zimbabweActTitle">Thoughtful Farmer (0s – 4s)</div>
-                <p id="zimbabweActDesc">Place <code>assets/zimbabwe-sim.mp4</code> (11s) in your assets folder. Timeline preview is active.</p>
+                <div class="placeholder-act" id="zimbabweActTitle">Clip 1 (4s): Thoughtful Farmer</div>
+                <p id="zimbabweActDesc">Add <code>zimbabwe-1.mp4</code> (4s), <code>zimbabwe-2.mp4</code> (4s), and <code>zimbabwe-3.mp4</code> (3s) to <code>assets/</code>.</p>
               </div>
 
-              <!-- Calendar Pop-up during 4s - 8s -->
-              <div class="calendar-overlay" id="zimbabweCalendar" aria-hidden="true">
-                <div class="cal-head">FIELD CALENDAR</div>
-                <div class="cal-big">Day 4</div>
-                <div class="cal-caption" id="zimbabweCalCaption">Sowing Seeds (4s–8s)</div>
+              <!-- Intermission Pop-Up 1: Calendar (After Clip 1) -->
+              <div class="intermission-modal" id="zimbabwePopCalendar" aria-hidden="true">
+                <div class="pop-card">
+                  <div class="pop-header">FIELD CALENDAR</div>
+                  <div class="pop-big">Day 4</div>
+                  <div class="pop-sub" id="zimbabweCalCaption">Sowing Seeds Window</div>
+                </div>
               </div>
 
-              <!-- Twist Banner during 8s - 11s -->
-              <div class="twist-overlay" id="zimbabweTwist" aria-hidden="true">
-                <strong>Sudden Storm &amp; Runoff (8s–11s)</strong>
-                <span>Heavy downpour hits fast after planting.</span>
+              <!-- Intermission Pop-Up 2: After Some Days (After Clip 2) -->
+              <div class="intermission-modal" id="zimbabwePopDays" aria-hidden="true">
+                <div class="pop-card pop-card-warn">
+                  <div class="pop-header warn-bg">TIME PASSES</div>
+                  <div class="pop-big">After a Few Days...</div>
+                  <div class="pop-sub">Dark storm clouds gather rapidly overhead</div>
+                </div>
               </div>
             </div>
 
@@ -222,7 +224,7 @@
           </div>
 
           <div class="sim-result" id="zimbabweResult">
-            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the 11-second Zimbabwe sequence.
+            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the Zimbabwe sequence.
           </div>
         </div>
       </div>
