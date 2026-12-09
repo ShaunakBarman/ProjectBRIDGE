@@ -79,29 +79,13 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 /* =========================================================
-   INTERACTIVE SEQUENCE:
-   1. Start button in center -> clicked -> disappears
-   2. Clip 1 (4s): Farmer in thought
-   3. Pauses on Calendar (Previous Week, Everyday Rain) -> waits for Plant Now / Wait
-   4. Resumes into Clip 2 (4s): Farmer plants seeds (without restarting Clip 1)
-   5. Pop-up: After a few days...
-   6. Clip 3 (3s): Sudden drought ruining crops
+   GHANA: 4s Nice Weather -> Apply Fertiliser -> After Few Days -> Washout -> Fungus
+   ZIMBABWE: 4s Thought -> Calendar Pause -> Plant Now/Wait -> Planting -> After Few Days -> Drought
    ========================================================= */
 const SIM_DATA = {
   ghana: {
-    prevWeekRain: [
-      { day: "Mon", icon: "🌧️", rain: "Rain" },
-      { day: "Tue", icon: "🌧️", rain: "Rain" },
-      { day: "Wed", icon: "🌧️", rain: "Rain" },
-      { day: "Thu", icon: "🌧️", rain: "Rain" },
-      { day: "Fri", icon: "🌧️", rain: "Rain" },
-      { day: "Sat", icon: "🌧️", rain: "Rain" },
-      { day: "Sun", icon: "🌧️", rain: "Rain" }
-    ],
-    plantedOutcome:
-      "<strong>Planted after calendar check:</strong> Previous week had everyday rain, you planted seeds in Clip 2, and after a few days sudden drought ruined the crops in Clip 3.",
-    waitedOutcome:
-      "<strong>Waited after calendar check:</strong> Previous week had everyday rain, Clip 2 played through, and after a few days sudden drought hit in Clip 3."
+    outcome:
+      "<strong>Fertiliser Applied:</strong> Heavy rainfall washed the fertiliser away after a few days, leading to fungus inside the crops."
   },
   zimbabwe: {
     prevWeekRain: [
@@ -114,28 +98,485 @@ const SIM_DATA = {
       { day: "Sun", icon: "🌧️", rain: "Rain" }
     ],
     plantedOutcome:
-      "<strong>Planted after calendar check:</strong> Previous week had everyday rain, you planted seeds in Clip 2, and after a few days sudden drought ruined the crops in Clip 3.",
+      "<strong>Planted:</strong> Previous week had everyday rain, you planted seeds, and after a few days sudden drought hit.",
     waitedOutcome:
-      "<strong>Waited after calendar check:</strong> Previous week had everyday rain, Clip 2 played through, and after a few days sudden drought hit in Clip 3."
+      "<strong>Waited:</strong> Previous week had everyday rain, and after a few days sudden drought hit."
   }
 };
 
 const controllers = {};
 
-function initSimulation(id) {
-  const sectionEl = document.getElementById(`sim-${id}`);
-  const startBtn = document.getElementById(`${id}Start`);
-  const resetBtn = document.getElementById(`${id}Reset`);
-  const plantBtn = document.getElementById(`${id}Plant`);
-  const waitBtn = document.getElementById(`${id}Wait`);
-  const statusEl = document.getElementById(`${id}Status`);
-  const placeholderEl = document.getElementById(`${id}Placeholder`);
-  const actTitleEl = document.getElementById(`${id}ActTitle`);
-  const rainPopupEl = document.getElementById(`${id}RainPopup`);
-  const rainGridEl = document.getElementById(`${id}RainGrid`);
-  const daysPopupEl = document.getElementById(`${id}DaysPopup`);
-  const barEl = document.getElementById(`${id}ProgressBar`);
-  const resultEl = document.getElementById(`${id}Result`);
+function initGhanaSimulation() {
+  const sectionEl = document.getElementById("sim-ghana");
+  const startBtn = document.getElementById("ghanaStart");
+  const resetBtn = document.getElementById("ghanaReset");
+  const fertPopupEl = document.getElementById("ghanaFertiliserPopup");
+  const applyFertBtn = document.getElementById("ghanaApplyFertBtn");
+  const daysPopupEl = document.getElementById("ghanaDaysPopup");
+  const statusEl = document.getElementById("ghanaStatus");
+  const placeholderEl = document.getElementById("ghanaPlaceholder");
+  const actTitleEl = document.getElementById("ghanaActTitle");
+  const barEl = document.getElementById("ghanaProgressBar");
+  const resultEl = document.getElementById("ghanaResult");
+
+  const videos = [
+    document.getElementById("ghanaVideo1"),
+    document.getElementById("ghanaVideo2"),
+    document.getElementById("ghanaVideo3")
+  ];
+  const ready = [false, false, false];
+
+  videos.forEach((v, idx) => {
+    v.addEventListener("loadedmetadata", () => {
+      ready[idx] = true;
+    });
+    v.addEventListener("error", () => {
+      ready[idx] = false;
+    });
+  });
+
+  let runToken = 0;
+  let timers = [];
+  let waitingForFert = false;
+  let resolveFert = null;
+
+  function clearAllTimers() {
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+  }
+
+  function hidePopups() {
+    fertPopupEl.classList.remove("visible");
+    fertPopupEl.setAttribute("aria-hidden", "true");
+    daysPopupEl.classList.remove("visible");
+    daysPopupEl.setAttribute("aria-hidden", "true");
+  }
+
+  function showClip(idx, fallbackLabel) {
+    hidePopups();
+    videos.forEach((v, i) => {
+      if (i === idx && ready[i]) {
+        v.classList.add("active-clip");
+      } else {
+        v.classList.remove("active-clip");
+        v.pause();
+      }
+    });
+
+    if (ready[idx]) {
+      placeholderEl.classList.add("hidden");
+      videos[idx].currentTime = 0;
+      videos[idx].play().catch(() => {});
+    } else {
+      placeholderEl.classList.remove("hidden");
+      actTitleEl.textContent = fallbackLabel;
+    }
+  }
+
+  function playClip(idx, maxSec, fallbackLabel, token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      showClip(idx, fallbackLabel);
+
+      const vid = videos[idx];
+      let done = false;
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        vid.removeEventListener("ended", onEnded);
+        clearTimeout(cap);
+        if (token === runToken) resolve();
+      };
+
+      const onEnded = () => finish();
+      const cap = setTimeout(finish, maxSec * 1000);
+      timers.push(cap);
+
+      if (ready[idx]) {
+        vid.addEventListener("ended", onEnded);
+      }
+    });
+  }
+
+  function pauseForFertiliser(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      waitingForFert = true;
+      resolveFert = resolve;
+      statusEl.textContent = "Paused — Apply Fertiliser";
+      statusEl.classList.remove("running", "done");
+      statusEl.classList.add("paused");
+      fertPopupEl.classList.add("visible");
+      fertPopupEl.setAttribute("aria-hidden", "false");
+    });
+  }
+
+  function showAfterDaysPopup(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      daysPopupEl.classList.add("visible");
+      daysPopupEl.setAttribute("aria-hidden", "false");
+      const t = setTimeout(() => {
+        daysPopupEl.classList.remove("visible");
+        daysPopupEl.setAttribute("aria-hidden", "true");
+        if (token === runToken) resolve();
+      }, 1800);
+      timers.push(t);
+    });
+  }
+
+  function stop(keepStartHidden) {
+    runToken++;
+    waitingForFert = false;
+    resolveFert = null;
+    clearAllTimers();
+    hidePopups();
+    videos.forEach((v) => v.pause());
+    unlockScrollGuard();
+    if (!keepStartHidden) {
+      startBtn.classList.remove("hidden");
+    }
+  }
+
+  async function startSimulation() {
+    Object.keys(controllers).forEach((other) => {
+      if (other !== "ghana") controllers[other].stop(false);
+    });
+
+    stop(true);
+    const token = ++runToken;
+
+    startBtn.classList.add("hidden");
+    statusEl.textContent = "Playing";
+    statusEl.classList.remove("done", "paused");
+    statusEl.classList.add("running");
+    barEl.style.width = "10%";
+    resultEl.innerHTML = "";
+    lockBelowSection(sectionEl);
+
+    // 1. Nice weather clip (4s)
+    await playClip(0, 4, "Clip 1: Nice Weather", token);
+    if (token !== runToken) return;
+    barEl.style.width = "30%";
+
+    // 2. Pause and pop up Apply Fertiliser button
+    await pauseForFertiliser(token);
+    if (token !== runToken) return;
+
+    // 3. After applying fertiliser, show "After a few days..."
+    await showAfterDaysPopup(token);
+    if (token !== runToken) return;
+    barEl.style.width = "55%";
+
+    // 4. Clip 2: Heavy rainfall washing away fertiliser
+    await playClip(1, 4, "Clip 2: Heavy Rain Washing Away Fertiliser", token);
+    if (token !== runToken) return;
+    barEl.style.width = "80%";
+
+    // 5. Clip 3: Fungus inside the crops
+    await playClip(2, 4, "Clip 3: Fungus Inside Crops", token);
+    if (token !== runToken) return;
+
+    clearAllTimers();
+    hidePopups();
+    unlockScrollGuard();
+
+    barEl.style.width = "100%";
+    statusEl.textContent = "Done";
+    statusEl.classList.remove("running", "paused");
+    statusEl.classList.add("done");
+    resultEl.innerHTML = SIM_DATA.ghana.outcome;
+  }
+
+  function resetSimulation() {
+    stop(false);
+    videos.forEach((v) => {
+      v.currentTime = 0;
+      v.classList.remove("active-clip");
+    });
+    placeholderEl.classList.remove("hidden");
+    actTitleEl.textContent = "Ghana Fertiliser Scene";
+    statusEl.textContent = "Idle";
+    statusEl.classList.remove("running", "paused", "done");
+    barEl.style.width = "0%";
+    resultEl.innerHTML = "";
+  }
+
+  startBtn.addEventListener("click", startSimulation);
+  resetBtn.addEventListener("click", resetSimulation);
+
+  applyFertBtn.addEventListener("click", () => {
+    if (!waitingForFert || !resolveFert) return;
+    waitingForFert = false;
+    fertPopupEl.classList.remove("visible");
+    fertPopupEl.setAttribute("aria-hidden", "true");
+    statusEl.textContent = "Playing";
+    statusEl.classList.remove("paused", "done");
+    statusEl.classList.add("running");
+    const fn = resolveFert;
+    resolveFert = null;
+    fn();
+  });
+
+  return { stop, resetSimulation };
+}
+
+function initZimbabweSimulation() {
+  const sectionEl = document.getElementById("sim-zimbabwe");
+  const startBtn = document.getElementById("zimbabweStart");
+  const resetBtn = document.getElementById("zimbabweReset");
+  const plantBtn = document.getElementById("zimbabwePlant");
+  const waitBtn = document.getElementById("zimbabweWait");
+  const statusEl = document.getElementById("zimbabweStatus");
+  const placeholderEl = document.getElementById("zimbabwePlaceholder");
+  const actTitleEl = document.getElementById("zimbabweActTitle");
+  const rainPopupEl = document.getElementById("zimbabweRainPopup");
+  const rainGridEl = document.getElementById("zimbabweRainGrid");
+  const daysPopupEl = document.getElementById("zimbabweDaysPopup");
+  const barEl = document.getElementById("zimbabweProgressBar");
+  const resultEl = document.getElementById("zimbabweResult");
+
+  const videos = [
+    document.getElementById("zimbabweVideo1"),
+    document.getElementById("zimbabweVideo2"),
+    document.getElementById("zimbabweVideo3")
+  ];
+  const ready = [false, false, false];
+
+  rainGridEl.innerHTML = SIM_DATA.zimbabwe.prevWeekRain
+    .map(
+      (item) => `
+      <div class="rain-day-cell">
+        <span class="rain-day-title">${item.day}</span>
+        <span class="rain-day-icon">${item.icon}</span>
+        <span class="rain-day-mm">${item.rain}</span>
+      </div>
+    `
+    )
+    .join("");
+
+  videos.forEach((v, idx) => {
+    v.addEventListener("loadedmetadata", () => {
+      ready[idx] = true;
+    });
+    v.addEventListener("error", () => {
+      ready[idx] = false;
+    });
+  });
+
+  let runToken = 0;
+  let timers = [];
+  let waitingForChoice = false;
+  let resolveChoice = null;
+  let chosePlant = true;
+
+  function clearAllTimers() {
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+  }
+
+  function hidePopups() {
+    rainPopupEl.classList.remove("visible");
+    rainPopupEl.setAttribute("aria-hidden", "true");
+    daysPopupEl.classList.remove("visible");
+    daysPopupEl.setAttribute("aria-hidden", "true");
+  }
+
+  function showClip(idx, fallbackLabel) {
+    hidePopups();
+    videos.forEach((v, i) => {
+      if (i === idx && ready[i]) {
+        v.classList.add("active-clip");
+      } else {
+        v.classList.remove("active-clip");
+        v.pause();
+      }
+    });
+
+    if (ready[idx]) {
+      placeholderEl.classList.add("hidden");
+      videos[idx].currentTime = 0;
+      videos[idx].play().catch(() => {});
+    } else {
+      placeholderEl.classList.remove("hidden");
+      actTitleEl.textContent = fallbackLabel;
+    }
+  }
+
+  function playClip(idx, maxSec, fallbackLabel, token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      showClip(idx, fallbackLabel);
+
+      const vid = videos[idx];
+      let done = false;
+
+      const finish = () => {
+        if (done) return;
+        done = true;
+        vid.removeEventListener("ended", onEnded);
+        clearTimeout(cap);
+        if (token === runToken) resolve();
+      };
+
+      const onEnded = () => finish();
+      const cap = setTimeout(finish, maxSec * 1000);
+      timers.push(cap);
+
+      if (ready[idx]) {
+        vid.addEventListener("ended", onEnded);
+      }
+    });
+  }
+
+  function pauseForUserChoice(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      waitingForChoice = true;
+      resolveChoice = resolve;
+      statusEl.textContent = "Paused — Choose Plant Now or Wait";
+      statusEl.classList.remove("running", "done");
+      statusEl.classList.add("paused");
+      rainPopupEl.classList.add("visible");
+      rainPopupEl.setAttribute("aria-hidden", "false");
+    });
+  }
+
+  function resumeFromChoice(plantSelection) {
+    if (!waitingForChoice || !resolveChoice) return;
+    waitingForChoice = false;
+    chosePlant = plantSelection;
+    rainPopupEl.classList.remove("visible");
+    rainPopupEl.setAttribute("aria-hidden", "true");
+    statusEl.textContent = "Playing";
+    statusEl.classList.remove("paused", "done");
+    statusEl.classList.add("running");
+    const fn = resolveChoice;
+    resolveChoice = null;
+    fn();
+  }
+
+  function showAfterDaysPopup(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      daysPopupEl.classList.add("visible");
+      daysPopupEl.setAttribute("aria-hidden", "false");
+      const t = setTimeout(() => {
+        daysPopupEl.classList.remove("visible");
+        daysPopupEl.setAttribute("aria-hidden", "true");
+        if (token === runToken) resolve();
+      }, 1800);
+      timers.push(t);
+    });
+  }
+
+  function stop(keepStartHidden) {
+    runToken++;
+    waitingForChoice = false;
+    resolveChoice = null;
+    clearAllTimers();
+    hidePopups();
+    videos.forEach((v) => v.pause());
+    unlockScrollGuard();
+    if (!keepStartHidden) {
+      startBtn.classList.remove("hidden");
+    }
+  }
+
+  async function startSimulation() {
+    Object.keys(controllers).forEach((other) => {
+      if (other !== "zimbabwe") controllers[other].stop(false);
+    });
+
+    stop(true);
+    const token = ++runToken;
+
+    startBtn.classList.add("hidden");
+    statusEl.textContent = "Playing";
+    statusEl.classList.remove("done", "paused");
+    statusEl.classList.add("running");
+    barEl.style.width = "10%";
+    resultEl.innerHTML = "";
+    lockBelowSection(sectionEl);
+
+    await playClip(0, 4, "Clip 1: Farmer in Thought", token);
+    if (token !== runToken) return;
+    barEl.style.width = "35%";
+
+    await pauseForUserChoice(token);
+    if (token !== runToken) return;
+
+    await playClip(1, 4, "Clip 2: Farmer Plants Seeds", token);
+    if (token !== runToken) return;
+    barEl.style.width = "70%";
+
+    await showAfterDaysPopup(token);
+    if (token !== runToken) return;
+    barEl.style.width = "82%";
+
+    await playClip(2, 3, "Clip 3: Sudden Drought", token);
+    if (token !== runToken) return;
+
+    clearAllTimers();
+    hidePopups();
+    unlockScrollGuard();
+
+    barEl.style.width = "100%";
+    statusEl.textContent = "Done";
+    statusEl.classList.remove("running", "paused");
+    statusEl.classList.add("done");
+    resultEl.innerHTML = chosePlant
+      ? SIM_DATA.zimbabwe.plantedOutcome
+      : SIM_DATA.zimbabwe.waitedOutcome;
+  }
+
+  function resetSimulation() {
+    stop(false);
+    chosePlant = true;
+    videos.forEach((v) => {
+      v.currentTime = 0;
+      v.classList.remove("active-clip");
+    });
+    placeholderEl.classList.remove("hidden");
+    actTitleEl.textContent = "Zimbabwe Field Scene";
+    statusEl.textContent = "Idle";
+    statusEl.classList.remove("running", "paused", "done");
+    barEl.style.width = "0%";
+    resultEl.innerHTML = "";
+  }
+
+  startBtn.addEventListener("click", startSimulation);
+  resetBtn.addEventListener("click", resetSimulation);
+
+  plantBtn.addEventListener("click", () => {
+    if (waitingForChoice) {
+      resumeFromChoice(true);
+    } else {
+      chosePlant = true;
+      startSimulation();
+    }
+  });
+
+  waitBtn.addEventListener("click", () => {
+    if (waitingForChoice) {
+      resumeFromChoice(false);
+    } else {
+      chosePlant = false;
+      startSimulation();
+    }
+  });
+
+  return { stop, resetSimulation };
+}
+
+controllers.ghana = initGhanaSimulation();
+controllers.zimbabwe = initZimbabweSimulation();
+
 
   const videos = [
     document.getElementById(`${id}Video1`),
