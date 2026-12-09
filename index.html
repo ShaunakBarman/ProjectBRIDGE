@@ -10,14 +10,13 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Scroll Progress Bar -->
   <div class="scroll-progress" id="scrollProgress"></div>
 
-  <!-- Top Navigation -->
   <header class="site-header">
     <a href="#hero" class="brand">PROJECT BRIDGE</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#cases">Case Studies</a>
+      <a href="#sim-ghana">Ghana Sim</a>
+      <a href="#sim-zimbabwe">Zimbabwe Sim</a>
       <a href="#problem">Problem</a>
       <a href="#proof">Why Ground Truth</a>
       <a href="#hardware">Hardware</a>
@@ -37,19 +36,19 @@
           <p class="eyebrow">GEMS Global Innovation Challenge</p>
           <h1>Bridging the gap between farmers and the weather.</h1>
           <p class="lead">
-            Hyper-local field sensing, simple guidance, and bank-bundled ~$33 weather units built for the exact ground where crops grow.
+            Hyper-local field sensing, clear guidance, and bank-bundled ~$33 weather units built for the exact ground where crops grow.
           </p>
           <div class="hero-actions">
-            <a href="#cases" class="btn btn-primary">Explore Project BRIDGE</a>
-            <a href="#proof" class="btn btn-ghost">Compare Satellites vs. Field</a>
+            <a href="#sim-ghana" class="btn btn-primary">Start Ghana Simulation</a>
+            <a href="#hardware" class="btn btn-ghost">Inspect ~$33 Kit</a>
           </div>
         </div>
 
-        <div class="hero-visual reveal" data-parallax="0.12">
+        <div class="hero-visual reveal" data-parallax="0.1">
           <div class="telemetry-card">
             <div class="telemetry-top">
               <span class="pulse-dot"></span>
-              <span>Live Field Node • 1-Min Cadence</span>
+              <span>Field Sensing Overview • 1-Min Cadence</span>
             </div>
             <div class="telemetry-metrics">
               <div class="metric">
@@ -62,40 +61,169 @@
               </div>
               <div class="metric">
                 <span class="metric-label">Unit Cost</span>
-                <span class="metric-value" data-prefix="~$" data-count="33">$0</span>
+                <span class="metric-value" data-prefix="~$33" data-count="33" data-raw="~$33">~$33</span>
               </div>
             </div>
-            <p class="telemetry-note">Off-grid solar powered • Zero smartphone required at the field edge</p>
+            <p class="telemetry-note">Off-grid solar powered • No smartphone required at the field edge</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CASE STUDIES (TEXT SECTIONS) -->
-    <section id="cases" class="band">
+    <!-- SIMULATION 1: NORTHERN GHANA -->
+    <section id="sim-ghana" class="band sim-band">
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">Field Context</p>
-          <h2>Where Erratic Weather Hits Hardest</h2>
-          <p class="sublead">Regional forecasts miss local realities across farming communities.</p>
+          <span class="tag tag-accent">Simulation 01 • Northern Ghana</span>
+          <h2>7-Day Forecast &amp; Choice: Early Rain or Sudden Drought?</h2>
+          <p class="sublead">
+            Review the 7-day data and decide whether to plant. Scroll is locked while the 11-second sequence runs.
+          </p>
         </div>
 
-        <div class="cards-2">
-          <article class="surface-card reveal">
-            <span class="tag tag-accent">Case Study 01</span>
-            <h3>Northern Ghana</h3>
-            <p>
-              Smallholder growers rely on narrow seasonal rainfall windows for staple crops. Sudden dry spells right after planting or unpredicted downpours during key growth stages can wipe out seed and labor investments before regional averages look unusual.
-            </p>
-          </article>
+        <div class="sim-card reveal" data-sim="ghana">
+          <div class="sim-top-bar">
+            <div>
+              <h3>Northern Ghana — Deceptive Early Moisture</h3>
+              <p class="sim-sub">Regional outlook shows early showers; no root-zone probe is installed in the field.</p>
+            </div>
+            <div class="sim-actions-top">
+              <span class="status-pill" id="ghanaStatus">Awaiting Decision</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="ghanaReset">Reset</button>
+            </div>
+          </div>
 
-          <article class="surface-card reveal">
-            <span class="tag tag-accent">Case Study 02</span>
-            <h3>Zimbabwe</h3>
-            <p>
-              Shifting rains, heat spikes, and varied soil conditions across neighboring fields make broad district outlooks hard to act on. Farmers need clear, timely signals tied to real field conditions rather than distant station estimates.
-            </p>
-          </article>
+          <div class="forecast-grid" id="ghanaForecast"></div>
+
+          <div class="choice-bar">
+            <p><strong>Your Decision:</strong> Plant your seeds now or wait?</p>
+            <div class="choice-buttons">
+              <button type="button" class="btn btn-primary" id="ghanaPlant">🌱 Plant Now</button>
+              <button type="button" class="btn btn-ghost" id="ghanaWait">⏸ Wait</button>
+            </div>
+          </div>
+
+          <div class="video-stage">
+            <div class="video-hud">
+              <span id="ghanaActLabel">Ready (0.0s – 11.0s)</span>
+              <span id="ghanaClock">0.0s / 11.0s</span>
+            </div>
+
+            <div class="video-frame">
+              <video
+                id="ghanaVideo"
+                class="sim-video"
+                src="assets/ghana-sim.mp4"
+                playsinline
+                preload="metadata"
+              ></video>
+
+              <div class="video-placeholder" id="ghanaPlaceholder">
+                <div class="placeholder-act" id="ghanaActTitle">Thoughtful Farmer (0s – 4s)</div>
+                <p id="ghanaActDesc">Place <code>assets/ghana-sim.mp4</code> (11s) in your assets folder. Timeline preview is active.</p>
+              </div>
+
+              <!-- Calendar Pop-up during 4s - 8s -->
+              <div class="calendar-overlay" id="ghanaCalendar" aria-hidden="true">
+                <div class="cal-head">FIELD CALENDAR</div>
+                <div class="cal-big">Day 4</div>
+                <div class="cal-caption" id="ghanaCalCaption">Sowing Seeds (4s–8s)</div>
+              </div>
+
+              <!-- Twist Banner during 8s - 11s -->
+              <div class="twist-overlay" id="ghanaTwist" aria-hidden="true">
+                <strong>Sudden Drought Sets In (8s–11s)</strong>
+                <span>Dry heat stresses topsoil right after sowing.</span>
+              </div>
+            </div>
+
+            <div class="sim-bar-track">
+              <div class="sim-bar-fill" id="ghanaProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="sim-result" id="ghanaResult">
+            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the 11-second Ghana sequence, then scroll down to the Zimbabwe simulation.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULATION 2: ZIMBABWE -->
+    <section id="sim-zimbabwe" class="band sim-band">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="tag tag-warn">Simulation 02 • Zimbabwe</span>
+          <h2>7-Day Forecast &amp; Choice: Calm Skies or Sudden Storm?</h2>
+          <p class="sublead">
+            Compare a second field scenario. Scroll is locked while the 11-second sequence runs.
+          </p>
+        </div>
+
+        <div class="sim-card reveal" data-sim="zimbabwe">
+          <div class="sim-top-bar">
+            <div>
+              <h3>Zimbabwe — Mild Start Before Heavy Rain</h3>
+              <p class="sim-sub">District forecast looks calm and mild; no local storm or soil sensor is on-site.</p>
+            </div>
+            <div class="sim-actions-top">
+              <span class="status-pill" id="zimbabweStatus">Awaiting Decision</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="zimbabweReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="forecast-grid" id="zimbabweForecast"></div>
+
+          <div class="choice-bar">
+            <p><strong>Your Decision:</strong> Plant your seeds now or wait?</p>
+            <div class="choice-buttons">
+              <button type="button" class="btn btn-primary" id="zimbabwePlant">🌱 Plant Now</button>
+              <button type="button" class="btn btn-ghost" id="zimbabweWait">⏸ Wait</button>
+            </div>
+          </div>
+
+          <div class="video-stage">
+            <div class="video-hud">
+              <span id="zimbabweActLabel">Ready (0.0s – 11.0s)</span>
+              <span id="zimbabweClock">0.0s / 11.0s</span>
+            </div>
+
+            <div class="video-frame">
+              <video
+                id="zimbabweVideo"
+                class="sim-video"
+                src="assets/zimbabwe-sim.mp4"
+                playsinline
+                preload="metadata"
+              ></video>
+
+              <div class="video-placeholder" id="zimbabwePlaceholder">
+                <div class="placeholder-act" id="zimbabweActTitle">Thoughtful Farmer (0s – 4s)</div>
+                <p id="zimbabweActDesc">Place <code>assets/zimbabwe-sim.mp4</code> (11s) in your assets folder. Timeline preview is active.</p>
+              </div>
+
+              <!-- Calendar Pop-up during 4s - 8s -->
+              <div class="calendar-overlay" id="zimbabweCalendar" aria-hidden="true">
+                <div class="cal-head">FIELD CALENDAR</div>
+                <div class="cal-big">Day 4</div>
+                <div class="cal-caption" id="zimbabweCalCaption">Sowing Seeds (4s–8s)</div>
+              </div>
+
+              <!-- Twist Banner during 8s - 11s -->
+              <div class="twist-overlay" id="zimbabweTwist" aria-hidden="true">
+                <strong>Sudden Storm &amp; Runoff (8s–11s)</strong>
+                <span>Heavy downpour hits fast after planting.</span>
+              </div>
+            </div>
+
+            <div class="sim-bar-track">
+              <div class="sim-bar-fill" id="zimbabweProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="sim-result" id="zimbabweResult">
+            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the 11-second Zimbabwe sequence.
+          </div>
         </div>
       </div>
     </section>
@@ -150,7 +278,6 @@
           </div>
         </div>
 
-        <!-- STATION REACH -->
         <div class="reach-block reveal mt-xl">
           <h3>A Weather Station's Reach</h3>
           <p class="sublead">Forecast reliability drops sharply just kilometers away from a physical ground sensor:</p>
@@ -182,7 +309,7 @@
           <span class="tag tag-accent">Interactive Checkpoint 1</span>
           <h2>Do You Trust That Local Field Sensors Can Solve This?</h2>
           <p class="sublead">
-            Choose a path below—or explore the four-part proof right away to see why affordable ground sensing beats $400M satellites.
+            Jump straight to the hardware or inspect the four-part proof comparing ground sensors with satellites and legacy grids.
           </p>
           <div class="btn-row">
             <button type="button" class="btn btn-success" id="trustBtn">✓ Yes, I trust it → Jump to Hardware</button>
@@ -199,7 +326,6 @@
           </div>
 
           <div class="proof-panels">
-            <!-- Proof 1 -->
             <div class="proof-panel active" data-panel="1">
               <h3>Why Ground Systems Beat Satellites &amp; Simulations</h3>
               <div class="table-wrap">
@@ -228,7 +354,6 @@
               </div>
             </div>
 
-            <!-- Proof 2 -->
             <div class="proof-panel" data-panel="2">
               <h3>Why Legacy Weather Networks Cannot Scale</h3>
               <p class="panel-intro">Covering agricultural regions with traditional stations on a 40 km grid costs billions:</p>
@@ -266,7 +391,6 @@
               </div>
             </div>
 
-            <!-- Proof 3 -->
             <div class="proof-panel" data-panel="3">
               <h3>You Don’t Need a $400M Satellite. You Need a ~$30–$33 Sensor in the Soil.</h3>
               <div class="cards-2">
@@ -289,7 +413,6 @@
               </div>
             </div>
 
-            <!-- Proof 4 -->
             <div class="proof-panel" data-panel="4">
               <h3>Four Reasons BRIDGE Succeeds Where Agri-Tech Fails</h3>
               <div class="cards-2">
@@ -358,7 +481,7 @@
         </div>
 
         <div class="inspector-box reveal mt-lg" id="specInspector">
-          <strong>Micro:bit Controller Kit</strong>
+          <strong>Micro:bit Controller Kit ($19 – $24)</strong>
           <p>Coordinates sensor polling, processes local threshold rules, and drives simple field alerts without needing complex software.</p>
         </div>
       </div>
