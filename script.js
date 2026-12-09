@@ -79,12 +79,12 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 /* =========================================================
-   SEQUENCE:
+   INTERACTIVE SEQUENCE:
    1. Start button in center -> clicked -> disappears
    2. Clip 1 (4s): Farmer in thought
-   3. Pop-up 1: Calendar (Previous Week — Everyday Rain)
-   4. Clip 2 (4s): Farmer plants seeds
-   5. Pop-up 2: After a few days
+   3. Pauses on Calendar (Previous Week, Everyday Rain) -> waits for Plant Now / Wait
+   4. Resumes into Clip 2 (4s): Farmer plants seeds (without restarting Clip 1)
+   5. Pop-up: After a few days...
    6. Clip 3 (3s): Sudden drought ruining crops
    ========================================================= */
 const SIM_DATA = {
@@ -99,9 +99,9 @@ const SIM_DATA = {
       { day: "Sun", icon: "🌧️", rain: "Rain" }
     ],
     plantedOutcome:
-      "<strong>Planted:</strong> Previous week showed everyday rain, farmer planted seeds, and after a few days sudden drought ruined the crops.",
+      "<strong>Planted after calendar check:</strong> Previous week had everyday rain, you planted seeds in Clip 2, and after a few days sudden drought ruined the crops in Clip 3.",
     waitedOutcome:
-      "<strong>Waited:</strong> Previous week showed everyday rain, followed a few days later by sudden drought ruining crops."
+      "<strong>Waited after calendar check:</strong> Previous week had everyday rain, Clip 2 played through, and after a few days sudden drought hit in Clip 3."
   },
   zimbabwe: {
     prevWeekRain: [
@@ -114,9 +114,9 @@ const SIM_DATA = {
       { day: "Sun", icon: "🌧️", rain: "Rain" }
     ],
     plantedOutcome:
-      "<strong>Planted:</strong> Previous week showed everyday rain, farmer planted seeds, and after a few days sudden drought ruined the crops.",
+      "<strong>Planted after calendar check:</strong> Previous week had everyday rain, you planted seeds in Clip 2, and after a few days sudden drought ruined the crops in Clip 3.",
     waitedOutcome:
-      "<strong>Waited:</strong> Previous week showed everyday rain, followed a few days later by sudden drought ruining crops."
+      "<strong>Waited after calendar check:</strong> Previous week had everyday rain, Clip 2 played through, and after a few days sudden drought hit in Clip 3."
   }
 };
 
@@ -126,11 +126,9 @@ function initSimulation(id) {
   const sectionEl = document.getElementById(`sim-${id}`);
   const startBtn = document.getElementById(`${id}Start`);
   const resetBtn = document.getElementById(`${id}Reset`);
-  const closePopupBtn = document.getElementById(`${id}ClosePopup`);
   const plantBtn = document.getElementById(`${id}Plant`);
   const waitBtn = document.getElementById(`${id}Wait`);
   const statusEl = document.getElementById(`${id}Status`);
-  const clockEl = document.getElementById(`${id}Clock`);
   const placeholderEl = document.getElementById(`${id}Placeholder`);
   const actTitleEl = document.getElementById(`${id}ActTitle`);
   const rainPopupEl = document.getElementById(`${id}RainPopup`);
@@ -169,25 +167,20 @@ function initSimulation(id) {
 
   let runToken = 0;
   let timers = [];
-  let barInterval = null;
-  let lastChoice = "plant";
+  let waitingForChoice = false;
+  let resolveChoice = null;
+  let chosePlant = true;
 
   function clearAllTimers() {
     timers.forEach((t) => clearTimeout(t));
     timers = [];
-    if (barInterval) {
-      clearInterval(barInterval);
-      barInterval = null;
-    }
   }
 
   function hidePopups() {
     rainPopupEl.classList.remove("visible");
     rainPopupEl.setAttribute("aria-hidden", "true");
-    if (daysPopupEl) {
-      daysPopupEl.classList.remove("visible");
-      daysPopupEl.setAttribute("aria-hidden", "true");
-    }
+    daysPopupEl.classList.remove("visible");
+    daysPopupEl.setAttribute("aria-hidden", "true");
   }
 
   function showClip(idx, fallbackLabel) {
@@ -211,34 +204,25 @@ function initSimulation(id) {
     }
   }
 
-  function waitMs(ms, token) {
-    return new Promise((resolve) => {
-      const t = setTimeout(() => {
-        if (token === runToken) resolve();
-      }, ms);
-      timers.push(t);
-    });
-  }
-
-  function playClipForDuration(idx, durationSec, fallbackLabel, token) {
+  function playClip(idx, maxSec, fallbackLabel, token) {
     return new Promise((resolve) => {
       if (token !== runToken) return;
       showClip(idx, fallbackLabel);
 
       const vid = videos[idx];
-      let finished = false;
+      let doneCalled = false;
 
-      const done = () => {
-        if (finished) return;
-        finished = true;
+      const finish = () => {
+        if (doneCalled) return;
+        doneCalled = true;
         vid.removeEventListener("ended", onEnded);
-        clearTimeout(capTimer);
+        clearTimeout(cap);
         if (token === runToken) resolve();
       };
 
-      const onEnded = () => done();
-      const capTimer = setTimeout(done, durationSec * 1000);
-      timers.push(capTimer);
+      const onEnded = () => finish();
+      const cap = setTimeout(finish, maxSec * 1000);
+      timers.push(cap);
 
       if (ready[idx]) {
         vid.addEventListener("ended", onEnded);
@@ -246,33 +230,43 @@ function initSimulation(id) {
     });
   }
 
-  function showCalendarPopup(token) {
+  function pauseForUserChoice(token) {
     return new Promise((resolve) => {
       if (token !== runToken) return;
       videos.forEach((v) => v.pause());
+      waitingForChoice = true;
+      resolveChoice = resolve;
+      statusEl.textContent = "Paused — Choose Plant Now or Wait";
+      statusEl.classList.remove("running", "done");
+      statusEl.classList.add("paused");
       rainPopupEl.classList.add("visible");
       rainPopupEl.setAttribute("aria-hidden", "false");
-      const t = setTimeout(() => {
-        hidePopups();
-        if (token === runToken) resolve();
-      }, 2200);
-      timers.push(t);
     });
+  }
+
+  function resumeFromChoice(plantSelection) {
+    if (!waitingForChoice || !resolveChoice) return;
+    waitingForChoice = false;
+    chosePlant = plantSelection;
+    rainPopupEl.classList.remove("visible");
+    rainPopupEl.setAttribute("aria-hidden", "true");
+    statusEl.textContent = "Playing";
+    statusEl.classList.remove("paused", "done");
+    statusEl.classList.add("running");
+    const fn = resolveChoice;
+    resolveChoice = null;
+    fn();
   }
 
   function showAfterDaysPopup(token) {
     return new Promise((resolve) => {
       if (token !== runToken) return;
       videos.forEach((v) => v.pause());
-      if (daysPopupEl) {
-        daysPopupEl.classList.add("visible");
-        daysPopupEl.setAttribute("aria-hidden", "false");
-      } else {
-        placeholderEl.classList.remove("hidden");
-        actTitleEl.textContent = "After a Few Days...";
-      }
+      daysPopupEl.classList.add("visible");
+      daysPopupEl.setAttribute("aria-hidden", "false");
       const t = setTimeout(() => {
-        hidePopups();
+        daysPopupEl.classList.remove("visible");
+        daysPopupEl.setAttribute("aria-hidden", "true");
         if (token === runToken) resolve();
       }, 1800);
       timers.push(t);
@@ -281,6 +275,8 @@ function initSimulation(id) {
 
   function stop(keepStartHidden) {
     runToken++;
+    waitingForChoice = false;
+    resolveChoice = null;
     clearAllTimers();
     hidePopups();
     videos.forEach((v) => v.pause());
@@ -297,84 +293,83 @@ function initSimulation(id) {
 
     stop(true);
     const token = ++runToken;
-    const totalMs = 15000; // 4s clip1 + 2.2s calendar + 4s clip2 + 1.8s after days + 3s clip3
-    const beganAt = performance.now();
 
     startBtn.classList.add("hidden");
-    statusEl.textContent = "Playing";
-    statusEl.classList.remove("done");
+    statusEl.textContent = "Playing (Scroll Locked Below)";
+    statusEl.classList.remove("done", "paused");
     statusEl.classList.add("running");
+    barEl.style.width = "10%";
     resultEl.innerHTML = "";
-
     lockBelowSection(sectionEl);
 
-    barInterval = setInterval(() => {
-      if (token !== runToken) return;
-      const elapsed = Math.min(totalMs, performance.now() - beganAt);
-      clockEl.textContent = `${(elapsed / 1000).toFixed(1)}s`;
-      barEl.style.width = `${(elapsed / totalMs) * 100}%`;
-    }, 100);
+    // 1. Clip 1 (4s): Farmer in thought
+    await playClip(0, 4, "Clip 1: Farmer in Thought", token);
+    if (token !== runToken) return;
+    barEl.style.width = "35%";
 
-    // 1. First clip (4s): Farmer in thought
-    await playClipForDuration(0, 4, "Farmer in Thought", token);
+    // 2. Pause on Calendar (Previous week, everyday rain) until user clicks Plant Now or Wait
+    await pauseForUserChoice(token);
     if (token !== runToken) return;
 
-    // 2. Calendar pops up: Previous week, everyday rain
-    await showCalendarPopup(token);
+    // 3. Resume directly into Clip 2 (4s): Farmer plants seeds (no restart of Clip 1)
+    await playClip(1, 4, "Clip 2: Farmer Plants Seeds", token);
     if (token !== runToken) return;
-
-    // 3. Second clip (4s): Farmer plants seeds
-    await playClipForDuration(1, 4, "Farmer Plants Seeds", token);
-    if (token !== runToken) return;
+    barEl.style.width = "70%";
 
     // 4. Pop-up showing after a few days
     await showAfterDaysPopup(token);
     if (token !== runToken) return;
+    barEl.style.width = "82%";
 
-    // 5. Third clip (3s): Sudden drought ruining crops
-    await playClipForDuration(2, 3, "Sudden Drought Ruining Crops", token);
+    // 5. Clip 3 (3s): Sudden drought ruining crops
+    await playClip(2, 3, "Clip 3: Sudden Drought Ruining Crops", token);
     if (token !== runToken) return;
 
     clearAllTimers();
     hidePopups();
     unlockScrollGuard();
 
-    clockEl.textContent = "Done";
     barEl.style.width = "100%";
     statusEl.textContent = "Done";
-    statusEl.classList.remove("running");
+    statusEl.classList.remove("running", "paused");
     statusEl.classList.add("done");
-    resultEl.innerHTML =
-      lastChoice === "wait" ? SIM_DATA[id].waitedOutcome : SIM_DATA[id].plantedOutcome;
+    resultEl.innerHTML = chosePlant ? SIM_DATA[id].plantedOutcome : SIM_DATA[id].waitedOutcome;
   }
 
   function resetSimulation() {
     stop(false);
+    chosePlant = true;
     videos.forEach((v) => {
       v.currentTime = 0;
       v.classList.remove("active-clip");
     });
     placeholderEl.classList.remove("hidden");
-    actTitleEl.textContent = id === "ghana" ? "Northern Ghana" : "Zimbabwe";
+    actTitleEl.textContent = id === "ghana" ? "Northern Ghana Field Scene" : "Zimbabwe Field Scene";
     statusEl.textContent = "Idle";
-    statusEl.classList.remove("running", "done");
-    clockEl.textContent = "0.0s";
+    statusEl.classList.remove("running", "paused", "done");
     barEl.style.width = "0%";
     resultEl.innerHTML = "";
   }
 
   startBtn.addEventListener("click", startSimulation);
   resetBtn.addEventListener("click", resetSimulation);
-  closePopupBtn.addEventListener("click", hidePopups);
 
   plantBtn.addEventListener("click", () => {
-    lastChoice = "plant";
-    startSimulation();
+    if (waitingForChoice) {
+      resumeFromChoice(true);
+    } else {
+      chosePlant = true;
+      startSimulation();
+    }
   });
 
   waitBtn.addEventListener("click", () => {
-    lastChoice = "wait";
-    startSimulation();
+    if (waitingForChoice) {
+      resumeFromChoice(false);
+    } else {
+      chosePlant = false;
+      startSimulation();
+    }
   });
 
   return { stop, resetSimulation };
@@ -382,3 +377,74 @@ function initSimulation(id) {
 
 controllers.ghana = initSimulation("ghana");
 controllers.zimbabwe = initSimulation("zimbabwe");
+
+/* =========================================================
+   CHECKPOINT 1 & HARDWARE INSPECTOR
+   ========================================================= */
+const tabButtons = document.querySelectorAll(".tab-btn");
+const proofPanels = document.querySelectorAll(".proof-panel");
+
+function selectProofTab(num) {
+  tabButtons.forEach((btn) => {
+    btn.classList.toggle("active", btn.getAttribute("data-proof") === String(num));
+  });
+  proofPanels.forEach((panel) => {
+    panel.classList.toggle("active", panel.getAttribute("data-panel") === String(num));
+  });
+}
+
+tabButtons.forEach((btn) => {
+  btn.addEventListener("click", () => selectProofTab(btn.getAttribute("data-proof")));
+});
+
+document.getElementById("trustBtn").addEventListener("click", () => {
+  document.getElementById("hardware").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("skepticBtn").addEventListener("click", () => {
+  selectProofTab(1);
+  document.getElementById("proofSection").scrollIntoView({ behavior: "smooth" });
+});
+
+const specDetails = {
+  micro: {
+    title: "Micro:bit Controller Kit ($19 – $24)",
+    desc: "Coordinates sensor polling, processes local threshold rules, and drives simple field alerts without needing complex software."
+  },
+  solar: {
+    title: "Solar Power Panel ($14.00)",
+    desc: "Keeps the field unit running off-grid with low-power electronics and zero recurring electricity bills."
+  },
+  wind: {
+    title: "Anemometer — Wind Speed ($3.00)",
+    desc: "Measures local gusts so farmers can avoid spraying or applying inputs right before strong winds hit."
+  },
+  lightning: {
+    title: "Lightning Sensor ($3.00)",
+    desc: "Detects nearby storm activity early to warn people working out in open fields."
+  },
+  soil: {
+    title: "DS18B20 Soil Temp/Moisture Probe ($3.00)",
+    desc: "Reads conditions directly in the root zone rather than guessing from coarse regional models."
+  },
+  baro: {
+    title: "BMP280 Barometric Pressure Sensor ($1.50)",
+    desc: "Tracks pressure shifts that signal approaching weather changes."
+  },
+  humid: {
+    title: "DHT11 Air Humidity Sensor ($0.80)",
+    desc: "Monitors ambient moisture near the crop canopy to support timely farm decisions."
+  }
+};
+
+const inspectorBox = document.getElementById("specInspector");
+document.querySelectorAll(".spec-item").forEach((item) => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".spec-item").forEach((b) => b.classList.remove("active"));
+    item.classList.add("active");
+    const info = specDetails[item.getAttribute("data-detail")];
+    if (info && inspectorBox) {
+      inspectorBox.innerHTML = `<strong>${info.title}</strong><p>${info.desc}</p>`;
+    }
+  });
+});
