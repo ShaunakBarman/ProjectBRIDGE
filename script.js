@@ -12,61 +12,62 @@ themeToggle.addEventListener("click", () => {
 });
 
 /* =========================================================
-   SCROLL LOCK WHILE SIMULATION IS RUNNING
+   SCROLL LOCK BELOW ACTIVE SIMULATION
    ========================================================= */
-let activeSimId = null;
+let lockedSectionEl = null;
+let scrollGuardTimer = null;
 
-function setScrollLock(locked) {
-  document.body.classList.toggle("sim-locked", locked);
+function lockBelowSection(sectionEl) {
+  lockedSectionEl = sectionEl;
+  const maxAllowedScroll = Math.max(
+    0,
+    sectionEl.offsetTop + sectionEl.offsetHeight - window.innerHeight
+  );
+  if (window.scrollY > maxAllowedScroll) {
+    window.scrollTo({ top: maxAllowedScroll, behavior: "auto" });
+  }
+}
+
+function unlockScrollGuard() {
+  lockedSectionEl = null;
+  if (scrollGuardTimer) {
+    clearTimeout(scrollGuardTimer);
+    scrollGuardTimer = null;
+  }
 }
 
 window.addEventListener(
-  "wheel",
-  (e) => {
-    if (activeSimId) e.preventDefault();
+  "scroll",
+  () => {
+    if (!lockedSectionEl) return;
+    const maxAllowedScroll = Math.max(
+      0,
+      lockedSectionEl.offsetTop + lockedSectionEl.offsetHeight - window.innerHeight
+    );
+    if (window.scrollY > maxAllowedScroll) {
+      window.scrollTo({ top: maxAllowedScroll, behavior: "auto" });
+    }
   },
-  { passive: false }
+  { passive: true }
 );
-
-window.addEventListener(
-  "touchmove",
-  (e) => {
-    if (activeSimId) e.preventDefault();
-  },
-  { passive: false }
-);
-
-window.addEventListener("keydown", (e) => {
-  if (!activeSimId) return;
-  const blockedKeys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Space", " "];
-  if (blockedKeys.includes(e.key)) {
-    e.preventDefault();
-  }
-});
 
 /* =========================================================
-   SCROLL PROGRESS & PARALLAX
+   SCROLL PROGRESS BAR
    ========================================================= */
 const scrollProgress = document.getElementById("scrollProgress");
-const parallaxItems = document.querySelectorAll("[data-parallax]");
 
-function updateScrollEffects() {
+function updateScrollProgress() {
   const scrollTop = window.scrollY;
   const docHeight = document.documentElement.scrollHeight - window.innerHeight;
   const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
   scrollProgress.style.width = `${pct}%`;
-
-  parallaxItems.forEach((el) => {
-    const speed = parseFloat(el.getAttribute("data-parallax")) || 0.1;
-    el.style.transform = `translate3d(0, ${Math.round(scrollTop * speed * 0.25)}px, 0)`;
-  });
 }
 
-window.addEventListener("scroll", updateScrollEffects, { passive: true });
-updateScrollEffects();
+window.addEventListener("scroll", updateScrollProgress, { passive: true });
+updateScrollProgress();
 
 /* =========================================================
-   INTERSECTION REVEAL & COUNTERS
+   INTERSECTION REVEAL
    ========================================================= */
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -77,94 +78,55 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.12 }
+  { threshold: 0.1 }
 );
 
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
-const counterObserver = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      const el = entry.target;
-      const raw = el.getAttribute("data-raw");
-      const target = parseInt(el.getAttribute("data-count"), 10) || 0;
-      const prefix = el.getAttribute("data-prefix") || "";
-      const suffix = el.getAttribute("data-suffix") || "";
-      const duration = 850;
-      const start = performance.now();
-
-      function tick(now) {
-        const progress = Math.min(1, (now - start) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(eased * target);
-        el.textContent = raw ? `${prefix}${current}` : `${prefix}${current}${suffix}`;
-        if (progress < 1) requestAnimationFrame(tick);
-      }
-
-      requestAnimationFrame(tick);
-      counterObserver.unobserve(el);
-    });
-  },
-  { threshold: 0.4 }
-);
-
-document.querySelectorAll("[data-count]").forEach((el) => counterObserver.observe(el));
-
 /* =========================================================
-   3-CLIP SEQUENCE SIMULATIONS (4s -> CALENDAR -> 4s -> DAYS -> 3s)
+   SIMULATIONS: START IN CENTER -> PLAY -> 4s RAIN CALENDAR POP-UP
    ========================================================= */
-const SIM_CONFIG = {
+const SIM_DATA = {
   ghana: {
-    days: [
-      { day: "Day 1", icon: "🌦️", rain: "12 mm rain", temp: "31°C" },
-      { day: "Day 2", icon: "⛅", rain: "8 mm rain", temp: "32°C" },
-      { day: "Day 3", icon: "🌦️", rain: "10 mm rain", temp: "31°C" },
-      { day: "Day 4", icon: "🌤️", rain: "Planting day", temp: "33°C" },
-      { day: "Day 5", icon: "☀️", rain: "0 mm", temp: "36°C" },
-      { day: "Day 6", icon: "🔥", rain: "0 mm", temp: "38°C" },
-      { day: "Day 7", icon: "🌵", rain: "0 mm", temp: "39°C" }
-    ],
-    clip3Label: "Clip 3 (3s): Sudden Drought Hits",
-    plantedText:
-      "<strong>Ghana Outcome (Planted):</strong> Early showers dried fast in the topsoil, followed by sudden drought stress. Root-zone moisture sensing verifies real soil readiness before sowing.",
-    waitedText:
-      "<strong>Ghana Outcome (Waited):</strong> Holding seeds avoided immediate drought loss, while highlighting how field-level soil data helps time the next safe planting window."
+    rainDays: [
+      { day: "Day 1", icon: "🌧️", mm: "48 mm", lvl: "Heavy Rain" },
+      { day: "Day 2", icon: "⛈️", mm: "64 mm", lvl: "Heavy Rain" },
+      { day: "Day 3", icon: "🌧️", mm: "52 mm", lvl: "Heavy Rain" },
+      { day: "Day 4", icon: "🌊", mm: "71 mm", lvl: "Downpour" },
+      { day: "Day 5", icon: "🌧️", mm: "44 mm", lvl: "Heavy Rain" },
+      { day: "Day 6", icon: "⛈️", mm: "58 mm", lvl: "Heavy Rain" },
+      { day: "Day 7", icon: "🌧️", mm: "42 mm", lvl: "Heavy Rain" }
+    ]
   },
   zimbabwe: {
-    days: [
-      { day: "Day 1", icon: "☀️", rain: "0 mm", temp: "27°C" },
-      { day: "Day 2", icon: "🌤️", rain: "1 mm", temp: "28°C" },
-      { day: "Day 3", icon: "☀️", rain: "0 mm", temp: "29°C" },
-      { day: "Day 4", icon: "🌱", rain: "Planting day", temp: "28°C" },
-      { day: "Day 5", icon: "⛅", rain: "4 mm", temp: "27°C" },
-      { day: "Day 6", icon: "⛈️", rain: "65 mm burst", temp: "21°C" },
-      { day: "Day 7", icon: "🌊", rain: "Runoff / wash", temp: "20°C" }
-    ],
-    clip3Label: "Clip 3 (3s): Sudden Storm Hits",
-    plantedText:
-      "<strong>Zimbabwe Outcome (Planted):</strong> Calm weather gave way to a sudden heavy storm after planting, risking seed washout. Local weather sensing flags fast shifts earlier.",
-    waitedText:
-      "<strong>Zimbabwe Outcome (Waited):</strong> Waiting avoided immediate storm washout, while showing how hyper-local weather signals support confident timing on the farm."
+    rainDays: [
+      { day: "Day 1", icon: "🌧️", mm: "45 mm", lvl: "Heavy Rain" },
+      { day: "Day 2", icon: "🌧️", mm: "55 mm", lvl: "Heavy Rain" },
+      { day: "Day 3", icon: "⛈️", mm: "68 mm", lvl: "Downpour" },
+      { day: "Day 4", icon: "🌊", mm: "74 mm", lvl: "Downpour" },
+      { day: "Day 5", icon: "🌧️", mm: "50 mm", lvl: "Heavy Rain" },
+      { day: "Day 6", icon: "⛈️", mm: "61 mm", lvl: "Heavy Rain" },
+      { day: "Day 7", icon: "🌧️", mm: "46 mm", lvl: "Heavy Rain" }
+    ]
   }
 };
 
-const simControllers = {};
+const controllers = {};
 
-function createSimController(id) {
-  const cfg = SIM_CONFIG[id];
-  const forecastEl = document.getElementById(`${id}Forecast`);
-  const statusEl = document.getElementById(`${id}Status`);
+function initSimulation(id) {
+  const sectionEl = document.getElementById(`sim-${id}`);
+  const startBtn = document.getElementById(`${id}Start`);
   const resetBtn = document.getElementById(`${id}Reset`);
+  const closePopupBtn = document.getElementById(`${id}ClosePopup`);
   const plantBtn = document.getElementById(`${id}Plant`);
   const waitBtn = document.getElementById(`${id}Wait`);
+  const statusEl = document.getElementById(`${id}Status`);
   const actLabelEl = document.getElementById(`${id}ActLabel`);
   const clockEl = document.getElementById(`${id}Clock`);
   const placeholderEl = document.getElementById(`${id}Placeholder`);
   const actTitleEl = document.getElementById(`${id}ActTitle`);
-  const popCalendarEl = document.getElementById(`${id}PopCalendar`);
-  const calCaptionEl = document.getElementById(`${id}CalCaption`);
-  const popDaysEl = document.getElementById(`${id}PopDays`);
+  const rainPopupEl = document.getElementById(`${id}RainPopup`);
+  const rainGridEl = document.getElementById(`${id}RainGrid`);
   const barEl = document.getElementById(`${id}ProgressBar`);
   const resultEl = document.getElementById(`${id}Result`);
 
@@ -173,22 +135,16 @@ function createSimController(id) {
     document.getElementById(`${id}Video2`),
     document.getElementById(`${id}Video3`)
   ];
-  const clipDurations = [4, 4, 3];
-  const readyState = [false, false, false];
+  const ready = [false, false, false];
 
-  let runToken = 0;
-  let activeTimers = [];
-  let chosePlant = true;
-
-  // Render 7-day forecast
-  forecastEl.innerHTML = cfg.days
+  rainGridEl.innerHTML = SIM_DATA[id].rainDays
     .map(
-      (d) => `
-      <div class="day-tile">
-        <span class="day-name">${d.day}</span>
-        <span class="day-emoji">${d.icon}</span>
-        <span class="day-detail">${d.rain}</span>
-        <span class="day-temp">${d.temp}</span>
+      (item) => `
+      <div class="rain-day-cell">
+        <span class="rain-day-title">${item.day}</span>
+        <span class="rain-day-icon">${item.icon}</span>
+        <span class="rain-day-mm">${item.mm}</span>
+        <span class="rain-day-lvl">${item.lvl}</span>
       </div>
     `
     )
@@ -196,30 +152,23 @@ function createSimController(id) {
 
   videos.forEach((v, idx) => {
     v.addEventListener("loadedmetadata", () => {
-      readyState[idx] = true;
+      ready[idx] = true;
     });
     v.addEventListener("error", () => {
-      readyState[idx] = false;
+      ready[idx] = false;
     });
   });
 
-  function clearTimers() {
-    activeTimers.forEach((t) => clearTimeout(t));
-    activeTimers = [];
-  }
+  let runId = 0;
+  let rafId = null;
+  let popupTimer = null;
+  let lockTimer = null;
+  let startMs = 0;
+  let popupShown = false;
 
-  function hideAllPopups() {
-    popCalendarEl.classList.remove("visible");
-    popDaysEl.classList.remove("visible");
-  }
-
-  function showClipVisual(clipIdx, labelText) {
-    actLabelEl.textContent = labelText;
-    clockEl.textContent = `Clip ${clipIdx + 1} / 3`;
-    actTitleEl.textContent = labelText;
-
+  function showClip(idx) {
     videos.forEach((v, i) => {
-      if (i === clipIdx && readyState[i]) {
+      if (i === idx && ready[i]) {
         v.classList.add("active-clip");
       } else {
         v.classList.remove("active-clip");
@@ -227,157 +176,148 @@ function createSimController(id) {
       }
     });
 
-    if (readyState[clipIdx]) {
+    if (ready[idx]) {
       placeholderEl.classList.add("hidden");
+      videos[idx].currentTime = 0;
+      videos[idx].play().catch(() => {});
     } else {
       placeholderEl.classList.remove("hidden");
+      actTitleEl.textContent = `Playing Clip ${idx + 1} (${id.toUpperCase()})`;
     }
   }
 
-  function playSingleClip(clipIdx, labelText, progressEndPct, token) {
-    return new Promise((resolve) => {
-      if (token !== runToken) return;
-      showClipVisual(clipIdx, labelText);
-
-      const vid = videos[clipIdx];
-      const fallbackMs = clipDurations[clipIdx] * 1000;
-
-      if (readyState[clipIdx]) {
-        vid.currentTime = 0;
-        const onEnded = () => {
-          vid.removeEventListener("ended", onEnded);
-          barEl.style.width = `${progressEndPct}%`;
-          if (token === runToken) resolve();
-        };
-        vid.addEventListener("ended", onEnded);
-        vid.play().catch(() => {
-          // Fallback timer if browser blocks playback
-          const t = setTimeout(() => {
-            vid.removeEventListener("ended", onEnded);
-            barEl.style.width = `${progressEndPct}%`;
-            if (token === runToken) resolve();
-          }, fallbackMs);
-          activeTimers.push(t);
-        });
-      } else {
-        const t = setTimeout(() => {
-          barEl.style.width = `${progressEndPct}%`;
-          if (token === runToken) resolve();
-        }, fallbackMs);
-        activeTimers.push(t);
-      }
-    });
+  function showRainCalendarPopup() {
+    if (popupShown) return;
+    popupShown = true;
+    rainPopupEl.classList.add("visible");
+    rainPopupEl.setAttribute("aria-hidden", "false");
+    actLabelEl.textContent = "4s Reached — 7-Day Heavy Rainfall Calendar";
   }
 
-  function showPopup(modalEl, labelText, durationMs, token) {
-    return new Promise((resolve) => {
-      if (token !== runToken) return;
-      actLabelEl.textContent = labelText;
-      modalEl.classList.add("visible");
-      const t = setTimeout(() => {
-        modalEl.classList.remove("visible");
-        if (token === runToken) resolve();
-      }, durationMs);
-      activeTimers.push(t);
-    });
+  function hideRainCalendarPopup() {
+    rainPopupEl.classList.remove("visible");
+    rainPopupEl.setAttribute("aria-hidden", "true");
   }
 
-  async function startRun(plantChoice) {
-    Object.keys(simControllers).forEach((otherId) => {
-      if (otherId !== id) simControllers[otherId].stopOnly();
+  function stop(keepButtonHidden) {
+    runId++;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (popupTimer) {
+      clearTimeout(popupTimer);
+      popupTimer = null;
+    }
+    if (lockTimer) {
+      clearTimeout(lockTimer);
+      lockTimer = null;
+    }
+    videos.forEach((v) => v.pause());
+    unlockScrollGuard();
+    if (!keepButtonHidden) {
+      startBtn.classList.remove("hidden");
+    }
+  }
+
+  function startSimulation() {
+    Object.keys(controllers).forEach((other) => {
+      if (other !== id) controllers[other].stop(false);
     });
 
-    const token = ++runToken;
-    clearTimers();
-    hideAllPopups();
+    stop(true);
+    const currentRun = ++runId;
+    popupShown = false;
+    hideRainCalendarPopup();
 
-    chosePlant = plantChoice;
-    activeSimId = id;
-    setScrollLock(true);
-
-    plantBtn.disabled = true;
-    waitBtn.disabled = true;
-    statusEl.textContent = "Playing (Scroll Locked)";
+    // Hide the centered start button so the video is unobstructed
+    startBtn.classList.add("hidden");
+    statusEl.textContent = "Playing (Scroll Locked Below)";
     statusEl.classList.remove("done");
     statusEl.classList.add("running");
-    barEl.style.width = "5%";
-    resultEl.textContent = "Sequence running... scrolling unlocks automatically after Clip 3 finishes.";
+    actLabelEl.textContent = "Video Playing...";
+    resultEl.textContent = "Simulation running — scrolling below this section is locked.";
 
-    // 1. Clip 1 (4s): Thoughtful farmer
-    await playSingleClip(0, "Clip 1 (4s): Thoughtful Farmer", 33, token);
+    // Lock scrolling below this simulation section for 11 seconds
+    lockBelowSection(sectionEl);
+    lockTimer = setTimeout(() => {
+      if (currentRun !== runId) return;
+      unlockScrollGuard();
+      statusEl.textContent = "Finished";
+      statusEl.classList.remove("running");
+      statusEl.classList.add("done");
+      resultEl.textContent = "Simulation complete — you can now scroll down.";
+    }, 11000);
 
-    // 2. Pop-Up 1: Calendar
-    calCaptionEl.textContent = chosePlant ? "Sowing Seeds Window" : "Holding Seed Window";
-    await showPopup(popCalendarEl, "Calendar Pop-Up", 1800, token);
+    // Pop up the 7-day heavy rainfall calendar after 4 seconds
+    popupTimer = setTimeout(() => {
+      if (currentRun !== runId) return;
+      showRainCalendarPopup();
+    }, 4000);
 
-    // 3. Clip 2 (4s): Sowing seeds
-    await playSingleClip(1, "Clip 2 (4s): Sowing Seeds", 72, token);
+    showClip(0);
+    startMs = performance.now();
 
-    // 4. Pop-Up 2: After a few days
-    await showPopup(popDaysEl, "After a Few Days...", 1800, token);
+    function tick(now) {
+      if (currentRun !== runId) return;
+      const elapsed = (now - startMs) / 1000;
+      const clamped = Math.min(11, elapsed);
+      clockEl.textContent = `${clamped.toFixed(1)}s`;
+      barEl.style.width = `${(clamped / 11) * 100}%`;
 
-    // 5. Clip 3 (3s): Sudden weather shift
-    await playSingleClip(2, cfg.clip3Label, 100, token);
+      if (elapsed >= 4 && elapsed < 8 && !videos[1].classList.contains("active-clip")) {
+        showClip(1);
+      } else if (elapsed >= 8 && !videos[2].classList.contains("active-clip")) {
+        showClip(2);
+      }
 
-    if (token !== runToken) return;
-
-    // Unlock scroll and show result
-    if (activeSimId === id) {
-      activeSimId = null;
-      setScrollLock(false);
+      if (elapsed < 11) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        clockEl.textContent = "11.0s";
+        barEl.style.width = "100%";
+      }
     }
 
-    plantBtn.disabled = false;
-    waitBtn.disabled = false;
-    statusEl.textContent = "Completed";
-    statusEl.classList.remove("running");
-    statusEl.classList.add("done");
-    actLabelEl.textContent = "Sequence Complete";
-    clockEl.textContent = "3 / 3 Done";
-    resultEl.innerHTML = chosePlant ? cfg.plantedText : cfg.waitedText;
+    rafId = requestAnimationFrame(tick);
   }
 
-  function stopOnly() {
-    runToken++;
-    clearTimers();
-    hideAllPopups();
-    videos.forEach((v) => v.pause());
-    plantBtn.disabled = false;
-    waitBtn.disabled = false;
-    if (activeSimId === id) {
-      activeSimId = null;
-      setScrollLock(false);
-    }
-  }
-
-  function reset() {
-    stopOnly();
+  function resetSimulation() {
+    stop(false);
+    hideRainCalendarPopup();
     videos.forEach((v) => {
       v.currentTime = 0;
       v.classList.remove("active-clip");
     });
     placeholderEl.classList.remove("hidden");
-    statusEl.textContent = "Awaiting Decision";
+    actTitleEl.textContent = `${id === "ghana" ? "Northern Ghana" : "Zimbabwe"} Field Video`;
+    statusEl.textContent = "Idle";
     statusEl.classList.remove("running", "done");
-    actLabelEl.textContent = "Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)";
-    actTitleEl.textContent = "Clip 1 (4s): Thoughtful Farmer";
-    clockEl.textContent = "Clip 1 / 3";
+    actLabelEl.textContent = "Press Start Simulation";
+    clockEl.textContent = "0.0s";
     barEl.style.width = "0%";
-    resultEl.textContent =
-      id === "ghana"
-        ? "Choose Plant Now or Wait to run the Ghana sequence, then scroll down to the Zimbabwe simulation."
-        : "Choose Plant Now or Wait to run the Zimbabwe sequence.";
+    resultEl.textContent = "Click Start Simulation in the center to begin.";
   }
 
-  plantBtn.addEventListener("click", () => startRun(true));
-  waitBtn.addEventListener("click", () => startRun(false));
-  resetBtn.addEventListener("click", reset);
+  startBtn.addEventListener("click", startSimulation);
+  resetBtn.addEventListener("click", resetSimulation);
+  closePopupBtn.addEventListener("click", hideRainCalendarPopup);
 
-  return { startRun, stopOnly, reset };
+  plantBtn.addEventListener("click", () => {
+    resultEl.innerHTML =
+      "<strong>Choice Recorded: Plant Now.</strong> Heavy rainfall is forecast across the next 7 days—without field-level sensing, waterlogging and runoff risks go unmonitored.";
+  });
+
+  waitBtn.addEventListener("click", () => {
+    resultEl.innerHTML =
+      "<strong>Choice Recorded: Wait.</strong> Holding off avoids immediate heavy rain exposure while local ground conditions stay unmeasured.";
+  });
+
+  return { stop, resetSimulation };
 }
 
-simControllers.ghana = createSimController("ghana");
-simControllers.zimbabwe = createSimController("zimbabwe");
+controllers.ghana = initSimulation("ghana");
+controllers.zimbabwe = initSimulation("zimbabwe");
 
 /* =========================================================
    CHECKPOINT 1 & HARDWARE INSPECTOR
