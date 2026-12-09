@@ -112,11 +112,10 @@ const counterObserver = new IntersectionObserver(
 document.querySelectorAll("[data-count]").forEach((el) => counterObserver.observe(el));
 
 /* =========================================================
-   11-SECOND VIDEO SIMULATIONS (GHANA FIRST, THEN ZIMBABWE)
+   3-CLIP SEQUENCE SIMULATIONS (4s -> CALENDAR -> 4s -> DAYS -> 3s)
    ========================================================= */
 const SIM_CONFIG = {
   ghana: {
-    duration: 11,
     days: [
       { day: "Day 1", icon: "🌦️", rain: "12 mm rain", temp: "31°C" },
       { day: "Day 2", icon: "⛅", rain: "8 mm rain", temp: "32°C" },
@@ -126,13 +125,13 @@ const SIM_CONFIG = {
       { day: "Day 6", icon: "🔥", rain: "0 mm", temp: "38°C" },
       { day: "Day 7", icon: "🌵", rain: "0 mm", temp: "39°C" }
     ],
+    clip3Label: "Clip 3 (3s): Sudden Drought Hits",
     plantedText:
-      "<strong>Ghana Outcome (Planted):</strong> Early showers dried fast in the topsoil, followed by sudden drought stress. Root-zone moisture sensing helps verify real soil readiness before sowing.",
+      "<strong>Ghana Outcome (Planted):</strong> Early showers dried fast in the topsoil, followed by sudden drought stress. Root-zone moisture sensing verifies real soil readiness before sowing.",
     waitedText:
       "<strong>Ghana Outcome (Waited):</strong> Holding seeds avoided immediate drought loss, while highlighting how field-level soil data helps time the next safe planting window."
   },
   zimbabwe: {
-    duration: 11,
     days: [
       { day: "Day 1", icon: "☀️", rain: "0 mm", temp: "27°C" },
       { day: "Day 2", icon: "🌤️", rain: "1 mm", temp: "28°C" },
@@ -142,6 +141,7 @@ const SIM_CONFIG = {
       { day: "Day 6", icon: "⛈️", rain: "65 mm burst", temp: "21°C" },
       { day: "Day 7", icon: "🌊", rain: "Runoff / wash", temp: "20°C" }
     ],
+    clip3Label: "Clip 3 (3s): Sudden Storm Hits",
     plantedText:
       "<strong>Zimbabwe Outcome (Planted):</strong> Calm weather gave way to a sudden heavy storm after planting, risking seed washout. Local weather sensing flags fast shifts earlier.",
     waitedText:
@@ -160,21 +160,27 @@ function createSimController(id) {
   const waitBtn = document.getElementById(`${id}Wait`);
   const actLabelEl = document.getElementById(`${id}ActLabel`);
   const clockEl = document.getElementById(`${id}Clock`);
-  const videoEl = document.getElementById(`${id}Video`);
   const placeholderEl = document.getElementById(`${id}Placeholder`);
   const actTitleEl = document.getElementById(`${id}ActTitle`);
-  const calEl = document.getElementById(`${id}Calendar`);
+  const popCalendarEl = document.getElementById(`${id}PopCalendar`);
   const calCaptionEl = document.getElementById(`${id}CalCaption`);
-  const twistEl = document.getElementById(`${id}Twist`);
+  const popDaysEl = document.getElementById(`${id}PopDays`);
   const barEl = document.getElementById(`${id}ProgressBar`);
   const resultEl = document.getElementById(`${id}Result`);
 
-  let hasVideoFile = false;
-  let rafId = null;
-  let fallbackStart = 0;
+  const videos = [
+    document.getElementById(`${id}Video1`),
+    document.getElementById(`${id}Video2`),
+    document.getElementById(`${id}Video3`)
+  ];
+  const clipDurations = [4, 4, 3];
+  const readyState = [false, false, false];
+
+  let runToken = 0;
+  let activeTimers = [];
   let chosePlant = true;
 
-  // Render 7-day forecast cards
+  // Render 7-day forecast
   forecastEl.innerHTML = cfg.days
     .map(
       (d) => `
@@ -188,54 +194,134 @@ function createSimController(id) {
     )
     .join("");
 
-  videoEl.addEventListener("loadedmetadata", () => {
-    hasVideoFile = true;
-    videoEl.classList.add("has-source");
-    placeholderEl.classList.add("hidden");
+  videos.forEach((v, idx) => {
+    v.addEventListener("loadedmetadata", () => {
+      readyState[idx] = true;
+    });
+    v.addEventListener("error", () => {
+      readyState[idx] = false;
+    });
   });
 
-  videoEl.addEventListener("error", () => {
-    hasVideoFile = false;
-    videoEl.classList.remove("has-source");
-    placeholderEl.classList.remove("hidden");
-  });
+  function clearTimers() {
+    activeTimers.forEach((t) => clearTimeout(t));
+    activeTimers = [];
+  }
 
-  function applyActAtTime(sec) {
-    const clamped = Math.min(cfg.duration, Math.max(0, sec));
-    clockEl.textContent = `${clamped.toFixed(1)}s / ${cfg.duration.toFixed(1)}s`;
-    barEl.style.width = `${(clamped / cfg.duration) * 100}%`;
+  function hideAllPopups() {
+    popCalendarEl.classList.remove("visible");
+    popDaysEl.classList.remove("visible");
+  }
 
-    // 0s - 4s: Thoughtful farmer
-    // 4s - 8s: Calendar pop-up + sowing seeds
-    // 8s - 11s: Sudden weather twist
-    if (clamped < 4) {
-      actLabelEl.textContent = "0s – 4s: Thoughtful Farmer";
-      actTitleEl.textContent = "Thoughtful Farmer (0s – 4s)";
-      calEl.classList.remove("visible");
-      twistEl.classList.remove("visible");
-    } else if (clamped < 8) {
-      actLabelEl.textContent = "4s – 8s: Calendar & Sowing Seeds";
-      actTitleEl.textContent = "Calendar Pop-Up & Sowing Seeds (4s – 8s)";
-      calCaptionEl.textContent = chosePlant ? "Seeds Sown (4s–8s)" : "Held Seed (4s–8s)";
-      calEl.classList.add("visible");
-      twistEl.classList.remove("visible");
+  function showClipVisual(clipIdx, labelText) {
+    actLabelEl.textContent = labelText;
+    clockEl.textContent = `Clip ${clipIdx + 1} / 3`;
+    actTitleEl.textContent = labelText;
+
+    videos.forEach((v, i) => {
+      if (i === clipIdx && readyState[i]) {
+        v.classList.add("active-clip");
+      } else {
+        v.classList.remove("active-clip");
+        v.pause();
+      }
+    });
+
+    if (readyState[clipIdx]) {
+      placeholderEl.classList.add("hidden");
     } else {
-      actLabelEl.textContent = "8s – 11s: Sudden Weather Shift";
-      actTitleEl.textContent = "Sudden Weather Twist (8s – 11s)";
-      calEl.classList.remove("visible");
-      twistEl.classList.add("visible");
+      placeholderEl.classList.remove("hidden");
     }
   }
 
-  function finishRun() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (hasVideoFile) {
-      videoEl.pause();
-    }
+  function playSingleClip(clipIdx, labelText, progressEndPct, token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      showClipVisual(clipIdx, labelText);
 
+      const vid = videos[clipIdx];
+      const fallbackMs = clipDurations[clipIdx] * 1000;
+
+      if (readyState[clipIdx]) {
+        vid.currentTime = 0;
+        const onEnded = () => {
+          vid.removeEventListener("ended", onEnded);
+          barEl.style.width = `${progressEndPct}%`;
+          if (token === runToken) resolve();
+        };
+        vid.addEventListener("ended", onEnded);
+        vid.play().catch(() => {
+          // Fallback timer if browser blocks playback
+          const t = setTimeout(() => {
+            vid.removeEventListener("ended", onEnded);
+            barEl.style.width = `${progressEndPct}%`;
+            if (token === runToken) resolve();
+          }, fallbackMs);
+          activeTimers.push(t);
+        });
+      } else {
+        const t = setTimeout(() => {
+          barEl.style.width = `${progressEndPct}%`;
+          if (token === runToken) resolve();
+        }, fallbackMs);
+        activeTimers.push(t);
+      }
+    });
+  }
+
+  function showPopup(modalEl, labelText, durationMs, token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      actLabelEl.textContent = labelText;
+      modalEl.classList.add("visible");
+      const t = setTimeout(() => {
+        modalEl.classList.remove("visible");
+        if (token === runToken) resolve();
+      }, durationMs);
+      activeTimers.push(t);
+    });
+  }
+
+  async function startRun(plantChoice) {
+    Object.keys(simControllers).forEach((otherId) => {
+      if (otherId !== id) simControllers[otherId].stopOnly();
+    });
+
+    const token = ++runToken;
+    clearTimers();
+    hideAllPopups();
+
+    chosePlant = plantChoice;
+    activeSimId = id;
+    setScrollLock(true);
+
+    plantBtn.disabled = true;
+    waitBtn.disabled = true;
+    statusEl.textContent = "Playing (Scroll Locked)";
+    statusEl.classList.remove("done");
+    statusEl.classList.add("running");
+    barEl.style.width = "5%";
+    resultEl.textContent = "Sequence running... scrolling unlocks automatically after Clip 3 finishes.";
+
+    // 1. Clip 1 (4s): Thoughtful farmer
+    await playSingleClip(0, "Clip 1 (4s): Thoughtful Farmer", 33, token);
+
+    // 2. Pop-Up 1: Calendar
+    calCaptionEl.textContent = chosePlant ? "Sowing Seeds Window" : "Holding Seed Window";
+    await showPopup(popCalendarEl, "Calendar Pop-Up", 1800, token);
+
+    // 3. Clip 2 (4s): Sowing seeds
+    await playSingleClip(1, "Clip 2 (4s): Sowing Seeds", 72, token);
+
+    // 4. Pop-Up 2: After a few days
+    await showPopup(popDaysEl, "After a Few Days...", 1800, token);
+
+    // 5. Clip 3 (3s): Sudden weather shift
+    await playSingleClip(2, cfg.clip3Label, 100, token);
+
+    if (token !== runToken) return;
+
+    // Unlock scroll and show result
     if (activeSimId === id) {
       activeSimId = null;
       setScrollLock(false);
@@ -246,74 +332,16 @@ function createSimController(id) {
     statusEl.textContent = "Completed";
     statusEl.classList.remove("running");
     statusEl.classList.add("done");
-    actLabelEl.textContent = "Completed (11.0s)";
-    clockEl.textContent = "11.0s / 11.0s";
-    barEl.style.width = "100%";
-    calEl.classList.remove("visible");
-    twistEl.classList.add("visible");
+    actLabelEl.textContent = "Sequence Complete";
+    clockEl.textContent = "3 / 3 Done";
     resultEl.innerHTML = chosePlant ? cfg.plantedText : cfg.waitedText;
   }
 
-  function stepLoop(now) {
-    let elapsedSec = 0;
-
-    if (hasVideoFile && !videoEl.ended) {
-      elapsedSec = videoEl.currentTime;
-    } else if (hasVideoFile && videoEl.ended) {
-      finishRun();
-      return;
-    } else {
-      elapsedSec = (now - fallbackStart) / 1000;
-    }
-
-    applyActAtTime(elapsedSec);
-
-    if (elapsedSec >= cfg.duration) {
-      finishRun();
-      return;
-    }
-
-    rafId = requestAnimationFrame(stepLoop);
-  }
-
-  function startRun(plantChoice) {
-    // Stop any other running simulation first
-    Object.keys(simControllers).forEach((otherId) => {
-      if (otherId !== id) simControllers[otherId].stopOnly();
-    });
-
-    chosePlant = plantChoice;
-    activeSimId = id;
-    setScrollLock(true);
-
-    plantBtn.disabled = true;
-    waitBtn.disabled = true;
-    statusEl.textContent = "Running (Scroll Locked)";
-    statusEl.classList.remove("done");
-    statusEl.classList.add("running");
-    resultEl.textContent = "Simulation in progress... scrolling is locked until the 11-second sequence finishes.";
-
-    if (rafId) cancelAnimationFrame(rafId);
-    fallbackStart = performance.now();
-
-    if (hasVideoFile) {
-      videoEl.currentTime = 0;
-      videoEl.play().catch(() => {
-        hasVideoFile = false;
-      });
-    }
-
-    rafId = requestAnimationFrame(stepLoop);
-  }
-
   function stopOnly() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (hasVideoFile) {
-      videoEl.pause();
-    }
+    runToken++;
+    clearTimers();
+    hideAllPopups();
+    videos.forEach((v) => v.pause());
     plantBtn.disabled = false;
     waitBtn.disabled = false;
     if (activeSimId === id) {
@@ -324,21 +352,21 @@ function createSimController(id) {
 
   function reset() {
     stopOnly();
-    if (hasVideoFile) {
-      videoEl.currentTime = 0;
-    }
+    videos.forEach((v) => {
+      v.currentTime = 0;
+      v.classList.remove("active-clip");
+    });
+    placeholderEl.classList.remove("hidden");
     statusEl.textContent = "Awaiting Decision";
     statusEl.classList.remove("running", "done");
-    actLabelEl.textContent = "Ready (0.0s – 11.0s)";
-    actTitleEl.textContent = "Thoughtful Farmer (0s – 4s)";
-    clockEl.textContent = "0.0s / 11.0s";
+    actLabelEl.textContent = "Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)";
+    actTitleEl.textContent = "Clip 1 (4s): Thoughtful Farmer";
+    clockEl.textContent = "Clip 1 / 3";
     barEl.style.width = "0%";
-    calEl.classList.remove("visible");
-    twistEl.classList.remove("visible");
     resultEl.textContent =
       id === "ghana"
-        ? "Choose Plant Now or Wait to run the 11-second Ghana sequence, then scroll down to the Zimbabwe simulation."
-        : "Choose Plant Now or Wait to run the 11-second Zimbabwe sequence.";
+        ? "Choose Plant Now or Wait to run the Ghana sequence, then scroll down to the Zimbabwe simulation."
+        : "Choose Plant Now or Wait to run the Zimbabwe sequence.";
   }
 
   plantBtn.addEventListener("click", () => startRun(true));
