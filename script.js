@@ -84,30 +84,38 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 /* =========================================================
-   SIMULATIONS: START IN CENTER -> PLAY -> 4s RAIN CALENDAR POP-UP
+   SIMULATIONS: START -> PLAY -> 4s RAIN CALENDAR POP-UP -> PLANTING -> DROUGHT
    ========================================================= */
 const SIM_DATA = {
   ghana: {
     rainDays: [
-      { day: "Day 1", icon: "🌧️", mm: "48 mm", lvl: "Heavy Rain" },
-      { day: "Day 2", icon: "⛈️", mm: "64 mm", lvl: "Heavy Rain" },
-      { day: "Day 3", icon: "🌧️", mm: "52 mm", lvl: "Heavy Rain" },
-      { day: "Day 4", icon: "🌊", mm: "71 mm", lvl: "Downpour" },
-      { day: "Day 5", icon: "🌧️", mm: "44 mm", lvl: "Heavy Rain" },
-      { day: "Day 6", icon: "⛈️", mm: "58 mm", lvl: "Heavy Rain" },
-      { day: "Day 7", icon: "🌧️", mm: "42 mm", lvl: "Heavy Rain" }
-    ]
+      { day: "Day 1", icon: "🌧️", mm: "54 mm", lvl: "Heavy Rain" },
+      { day: "Day 2", icon: "⛈️", mm: "68 mm", lvl: "Heavy Rain" },
+      { day: "Day 3", icon: "🌧️", mm: "49 mm", lvl: "Heavy Rain" },
+      { day: "Day 4", icon: "🌱", mm: "Planting", lvl: "Sowing" },
+      { day: "Day 5", icon: "🌵", mm: "0 mm", lvl: "Drought" },
+      { day: "Day 6", icon: "🌵", mm: "0 mm", lvl: "Drought" },
+      { day: "Day 7", icon: "🌵", mm: "0 mm", lvl: "Drought" }
+    ],
+    plantedOutcome:
+      "<strong>Planted:</strong> Previous days showed heavy rainfall, then after planting a few days later drought hit—it was just an undetected storm.",
+    waitedOutcome:
+      "<strong>Waited:</strong> Previous days showed heavy rainfall, then after a few days drought hit—it was just an undetected storm."
   },
   zimbabwe: {
     rainDays: [
-      { day: "Day 1", icon: "🌧️", mm: "45 mm", lvl: "Heavy Rain" },
-      { day: "Day 2", icon: "🌧️", mm: "55 mm", lvl: "Heavy Rain" },
-      { day: "Day 3", icon: "⛈️", mm: "68 mm", lvl: "Downpour" },
-      { day: "Day 4", icon: "🌊", mm: "74 mm", lvl: "Downpour" },
-      { day: "Day 5", icon: "🌧️", mm: "50 mm", lvl: "Heavy Rain" },
-      { day: "Day 6", icon: "⛈️", mm: "61 mm", lvl: "Heavy Rain" },
-      { day: "Day 7", icon: "🌧️", mm: "46 mm", lvl: "Heavy Rain" }
-    ]
+      { day: "Day 1", icon: "🌧️", mm: "50 mm", lvl: "Heavy Rain" },
+      { day: "Day 2", icon: "⛈️", mm: "62 mm", lvl: "Heavy Rain" },
+      { day: "Day 3", icon: "🌧️", mm: "47 mm", lvl: "Heavy Rain" },
+      { day: "Day 4", icon: "🌱", mm: "Planting", lvl: "Sowing" },
+      { day: "Day 5", icon: "🌵", mm: "0 mm", lvl: "Drought" },
+      { day: "Day 6", icon: "🌵", mm: "0 mm", lvl: "Drought" },
+      { day: "Day 7", icon: "🌵", mm: "0 mm", lvl: "Drought" }
+    ],
+    plantedOutcome:
+      "<strong>Planted:</strong> Previous days showed heavy rainfall, then after planting a few days later drought hit—it was just an undetected storm.",
+    waitedOutcome:
+      "<strong>Waited:</strong> Previous days showed heavy rainfall, then after a few days drought hit—it was just an undetected storm."
   }
 };
 
@@ -121,7 +129,6 @@ function initSimulation(id) {
   const plantBtn = document.getElementById(`${id}Plant`);
   const waitBtn = document.getElementById(`${id}Wait`);
   const statusEl = document.getElementById(`${id}Status`);
-  const actLabelEl = document.getElementById(`${id}ActLabel`);
   const clockEl = document.getElementById(`${id}Clock`);
   const placeholderEl = document.getElementById(`${id}Placeholder`);
   const actTitleEl = document.getElementById(`${id}ActTitle`);
@@ -165,6 +172,7 @@ function initSimulation(id) {
   let lockTimer = null;
   let startMs = 0;
   let popupShown = false;
+  let lastChoice = null;
 
   function showClip(idx) {
     videos.forEach((v, i) => {
@@ -182,7 +190,7 @@ function initSimulation(id) {
       videos[idx].play().catch(() => {});
     } else {
       placeholderEl.classList.remove("hidden");
-      actTitleEl.textContent = `Playing Clip ${idx + 1} (${id.toUpperCase()})`;
+      actTitleEl.textContent = `Clip ${idx + 1}`;
     }
   }
 
@@ -191,7 +199,6 @@ function initSimulation(id) {
     popupShown = true;
     rainPopupEl.classList.add("visible");
     rainPopupEl.setAttribute("aria-hidden", "false");
-    actLabelEl.textContent = "4s Reached — 7-Day Heavy Rainfall Calendar";
   }
 
   function hideRainCalendarPopup() {
@@ -230,26 +237,22 @@ function initSimulation(id) {
     popupShown = false;
     hideRainCalendarPopup();
 
-    // Hide the centered start button so the video is unobstructed
     startBtn.classList.add("hidden");
-    statusEl.textContent = "Playing (Scroll Locked Below)";
+    statusEl.textContent = "Playing";
     statusEl.classList.remove("done");
     statusEl.classList.add("running");
-    actLabelEl.textContent = "Video Playing...";
-    resultEl.textContent = "Simulation running — scrolling below this section is locked.";
 
-    // Lock scrolling below this simulation section for 11 seconds
     lockBelowSection(sectionEl);
     lockTimer = setTimeout(() => {
       if (currentRun !== runId) return;
       unlockScrollGuard();
-      statusEl.textContent = "Finished";
+      statusEl.textContent = "Done";
       statusEl.classList.remove("running");
       statusEl.classList.add("done");
-      resultEl.textContent = "Simulation complete — you can now scroll down.";
+      resultEl.innerHTML =
+        lastChoice === "wait" ? SIM_DATA[id].waitedOutcome : SIM_DATA[id].plantedOutcome;
     }, 11000);
 
-    // Pop up the 7-day heavy rainfall calendar after 4 seconds
     popupTimer = setTimeout(() => {
       if (currentRun !== runId) return;
       showRainCalendarPopup();
@@ -285,18 +288,18 @@ function initSimulation(id) {
   function resetSimulation() {
     stop(false);
     hideRainCalendarPopup();
+    lastChoice = null;
     videos.forEach((v) => {
       v.currentTime = 0;
       v.classList.remove("active-clip");
     });
     placeholderEl.classList.remove("hidden");
-    actTitleEl.textContent = `${id === "ghana" ? "Northern Ghana" : "Zimbabwe"} Field Video`;
+    actTitleEl.textContent = id === "ghana" ? "Northern Ghana" : "Zimbabwe";
     statusEl.textContent = "Idle";
     statusEl.classList.remove("running", "done");
-    actLabelEl.textContent = "Press Start Simulation";
     clockEl.textContent = "0.0s";
     barEl.style.width = "0%";
-    resultEl.textContent = "Click Start Simulation in the center to begin.";
+    resultEl.innerHTML = "";
   }
 
   startBtn.addEventListener("click", startSimulation);
@@ -304,13 +307,13 @@ function initSimulation(id) {
   closePopupBtn.addEventListener("click", hideRainCalendarPopup);
 
   plantBtn.addEventListener("click", () => {
-    resultEl.innerHTML =
-      "<strong>Choice Recorded: Plant Now.</strong> Heavy rainfall is forecast across the next 7 days—without field-level sensing, waterlogging and runoff risks go unmonitored.";
+    lastChoice = "plant";
+    startSimulation();
   });
 
   waitBtn.addEventListener("click", () => {
-    resultEl.innerHTML =
-      "<strong>Choice Recorded: Wait.</strong> Holding off avoids immediate heavy rain exposure while local ground conditions stay unmeasured.";
+    lastChoice = "wait";
+    startSimulation();
   });
 
   return { stop, resetSimulation };
@@ -318,6 +321,7 @@ function initSimulation(id) {
 
 controllers.ghana = initSimulation("ghana");
 controllers.zimbabwe = initSimulation("zimbabwe");
+
 
 /* =========================================================
    CHECKPOINT 1 & HARDWARE INSPECTOR
