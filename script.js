@@ -15,7 +15,6 @@ themeToggle.addEventListener("click", () => {
    SCROLL LOCK BELOW ACTIVE SIMULATION
    ========================================================= */
 let lockedSectionEl = null;
-let scrollGuardTimer = null;
 
 function lockBelowSection(sectionEl) {
   lockedSectionEl = sectionEl;
@@ -30,10 +29,6 @@ function lockBelowSection(sectionEl) {
 
 function unlockScrollGuard() {
   lockedSectionEl = null;
-  if (scrollGuardTimer) {
-    clearTimeout(scrollGuardTimer);
-    scrollGuardTimer = null;
-  }
 }
 
 window.addEventListener(
@@ -84,38 +79,44 @@ const revealObserver = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 /* =========================================================
-   SIMULATIONS: START -> PLAY -> 4s RAIN CALENDAR POP-UP -> PLANTING -> DROUGHT
+   SEQUENCE:
+   1. Start button in center -> clicked -> disappears
+   2. Clip 1 (4s): Farmer in thought
+   3. Pop-up 1: Calendar (Previous Week — Everyday Rain)
+   4. Clip 2 (4s): Farmer plants seeds
+   5. Pop-up 2: After a few days
+   6. Clip 3 (3s): Sudden drought ruining crops
    ========================================================= */
 const SIM_DATA = {
   ghana: {
-    rainDays: [
-      { day: "Day 1", icon: "🌧️", mm: "54 mm", lvl: "Heavy Rain" },
-      { day: "Day 2", icon: "⛈️", mm: "68 mm", lvl: "Heavy Rain" },
-      { day: "Day 3", icon: "🌧️", mm: "49 mm", lvl: "Heavy Rain" },
-      { day: "Day 4", icon: "🌱", mm: "Planting", lvl: "Sowing" },
-      { day: "Day 5", icon: "🌵", mm: "0 mm", lvl: "Drought" },
-      { day: "Day 6", icon: "🌵", mm: "0 mm", lvl: "Drought" },
-      { day: "Day 7", icon: "🌵", mm: "0 mm", lvl: "Drought" }
+    prevWeekRain: [
+      { day: "Mon", icon: "🌧️", rain: "Rain" },
+      { day: "Tue", icon: "🌧️", rain: "Rain" },
+      { day: "Wed", icon: "🌧️", rain: "Rain" },
+      { day: "Thu", icon: "🌧️", rain: "Rain" },
+      { day: "Fri", icon: "🌧️", rain: "Rain" },
+      { day: "Sat", icon: "🌧️", rain: "Rain" },
+      { day: "Sun", icon: "🌧️", rain: "Rain" }
     ],
     plantedOutcome:
-      "<strong>Planted:</strong> Previous days showed heavy rainfall, then after planting a few days later drought hit—it was just an undetected storm.",
+      "<strong>Planted:</strong> Previous week showed everyday rain, farmer planted seeds, and after a few days sudden drought ruined the crops.",
     waitedOutcome:
-      "<strong>Waited:</strong> Previous days showed heavy rainfall, then after a few days drought hit—it was just an undetected storm."
+      "<strong>Waited:</strong> Previous week showed everyday rain, followed a few days later by sudden drought ruining crops."
   },
   zimbabwe: {
-    rainDays: [
-      { day: "Day 1", icon: "🌧️", mm: "50 mm", lvl: "Heavy Rain" },
-      { day: "Day 2", icon: "⛈️", mm: "62 mm", lvl: "Heavy Rain" },
-      { day: "Day 3", icon: "🌧️", mm: "47 mm", lvl: "Heavy Rain" },
-      { day: "Day 4", icon: "🌱", mm: "Planting", lvl: "Sowing" },
-      { day: "Day 5", icon: "🌵", mm: "0 mm", lvl: "Drought" },
-      { day: "Day 6", icon: "🌵", mm: "0 mm", lvl: "Drought" },
-      { day: "Day 7", icon: "🌵", mm: "0 mm", lvl: "Drought" }
+    prevWeekRain: [
+      { day: "Mon", icon: "🌧️", rain: "Rain" },
+      { day: "Tue", icon: "🌧️", rain: "Rain" },
+      { day: "Wed", icon: "🌧️", rain: "Rain" },
+      { day: "Thu", icon: "🌧️", rain: "Rain" },
+      { day: "Fri", icon: "🌧️", rain: "Rain" },
+      { day: "Sat", icon: "🌧️", rain: "Rain" },
+      { day: "Sun", icon: "🌧️", rain: "Rain" }
     ],
     plantedOutcome:
-      "<strong>Planted:</strong> Previous days showed heavy rainfall, then after planting a few days later drought hit—it was just an undetected storm.",
+      "<strong>Planted:</strong> Previous week showed everyday rain, farmer planted seeds, and after a few days sudden drought ruined the crops.",
     waitedOutcome:
-      "<strong>Waited:</strong> Previous days showed heavy rainfall, then after a few days drought hit—it was just an undetected storm."
+      "<strong>Waited:</strong> Previous week showed everyday rain, followed a few days later by sudden drought ruining crops."
   }
 };
 
@@ -134,6 +135,7 @@ function initSimulation(id) {
   const actTitleEl = document.getElementById(`${id}ActTitle`);
   const rainPopupEl = document.getElementById(`${id}RainPopup`);
   const rainGridEl = document.getElementById(`${id}RainGrid`);
+  const daysPopupEl = document.getElementById(`${id}DaysPopup`);
   const barEl = document.getElementById(`${id}ProgressBar`);
   const resultEl = document.getElementById(`${id}Result`);
 
@@ -144,14 +146,13 @@ function initSimulation(id) {
   ];
   const ready = [false, false, false];
 
-  rainGridEl.innerHTML = SIM_DATA[id].rainDays
+  rainGridEl.innerHTML = SIM_DATA[id].prevWeekRain
     .map(
       (item) => `
       <div class="rain-day-cell">
         <span class="rain-day-title">${item.day}</span>
         <span class="rain-day-icon">${item.icon}</span>
-        <span class="rain-day-mm">${item.mm}</span>
-        <span class="rain-day-lvl">${item.lvl}</span>
+        <span class="rain-day-mm">${item.rain}</span>
       </div>
     `
     )
@@ -166,15 +167,31 @@ function initSimulation(id) {
     });
   });
 
-  let runId = 0;
-  let rafId = null;
-  let popupTimer = null;
-  let lockTimer = null;
-  let startMs = 0;
-  let popupShown = false;
-  let lastChoice = null;
+  let runToken = 0;
+  let timers = [];
+  let barInterval = null;
+  let lastChoice = "plant";
 
-  function showClip(idx) {
+  function clearAllTimers() {
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+    if (barInterval) {
+      clearInterval(barInterval);
+      barInterval = null;
+    }
+  }
+
+  function hidePopups() {
+    rainPopupEl.classList.remove("visible");
+    rainPopupEl.setAttribute("aria-hidden", "true");
+    if (daysPopupEl) {
+      daysPopupEl.classList.remove("visible");
+      daysPopupEl.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function showClip(idx, fallbackLabel) {
+    hidePopups();
     videos.forEach((v, i) => {
       if (i === idx && ready[i]) {
         v.classList.add("active-clip");
@@ -190,105 +207,149 @@ function initSimulation(id) {
       videos[idx].play().catch(() => {});
     } else {
       placeholderEl.classList.remove("hidden");
-      actTitleEl.textContent = `Clip ${idx + 1}`;
+      actTitleEl.textContent = fallbackLabel;
     }
   }
 
-  function showRainCalendarPopup() {
-    if (popupShown) return;
-    popupShown = true;
-    rainPopupEl.classList.add("visible");
-    rainPopupEl.setAttribute("aria-hidden", "false");
+  function waitMs(ms, token) {
+    return new Promise((resolve) => {
+      const t = setTimeout(() => {
+        if (token === runToken) resolve();
+      }, ms);
+      timers.push(t);
+    });
   }
 
-  function hideRainCalendarPopup() {
-    rainPopupEl.classList.remove("visible");
-    rainPopupEl.setAttribute("aria-hidden", "true");
+  function playClipForDuration(idx, durationSec, fallbackLabel, token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      showClip(idx, fallbackLabel);
+
+      const vid = videos[idx];
+      let finished = false;
+
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        vid.removeEventListener("ended", onEnded);
+        clearTimeout(capTimer);
+        if (token === runToken) resolve();
+      };
+
+      const onEnded = () => done();
+      const capTimer = setTimeout(done, durationSec * 1000);
+      timers.push(capTimer);
+
+      if (ready[idx]) {
+        vid.addEventListener("ended", onEnded);
+      }
+    });
   }
 
-  function stop(keepButtonHidden) {
-    runId++;
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (popupTimer) {
-      clearTimeout(popupTimer);
-      popupTimer = null;
-    }
-    if (lockTimer) {
-      clearTimeout(lockTimer);
-      lockTimer = null;
-    }
+  function showCalendarPopup(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      rainPopupEl.classList.add("visible");
+      rainPopupEl.setAttribute("aria-hidden", "false");
+      const t = setTimeout(() => {
+        hidePopups();
+        if (token === runToken) resolve();
+      }, 2200);
+      timers.push(t);
+    });
+  }
+
+  function showAfterDaysPopup(token) {
+    return new Promise((resolve) => {
+      if (token !== runToken) return;
+      videos.forEach((v) => v.pause());
+      if (daysPopupEl) {
+        daysPopupEl.classList.add("visible");
+        daysPopupEl.setAttribute("aria-hidden", "false");
+      } else {
+        placeholderEl.classList.remove("hidden");
+        actTitleEl.textContent = "After a Few Days...";
+      }
+      const t = setTimeout(() => {
+        hidePopups();
+        if (token === runToken) resolve();
+      }, 1800);
+      timers.push(t);
+    });
+  }
+
+  function stop(keepStartHidden) {
+    runToken++;
+    clearAllTimers();
+    hidePopups();
     videos.forEach((v) => v.pause());
     unlockScrollGuard();
-    if (!keepButtonHidden) {
+    if (!keepStartHidden) {
       startBtn.classList.remove("hidden");
     }
   }
 
-  function startSimulation() {
+  async function startSimulation() {
     Object.keys(controllers).forEach((other) => {
       if (other !== id) controllers[other].stop(false);
     });
 
     stop(true);
-    const currentRun = ++runId;
-    popupShown = false;
-    hideRainCalendarPopup();
+    const token = ++runToken;
+    const totalMs = 15000; // 4s clip1 + 2.2s calendar + 4s clip2 + 1.8s after days + 3s clip3
+    const beganAt = performance.now();
 
     startBtn.classList.add("hidden");
     statusEl.textContent = "Playing";
     statusEl.classList.remove("done");
     statusEl.classList.add("running");
+    resultEl.innerHTML = "";
 
     lockBelowSection(sectionEl);
-    lockTimer = setTimeout(() => {
-      if (currentRun !== runId) return;
-      unlockScrollGuard();
-      statusEl.textContent = "Done";
-      statusEl.classList.remove("running");
-      statusEl.classList.add("done");
-      resultEl.innerHTML =
-        lastChoice === "wait" ? SIM_DATA[id].waitedOutcome : SIM_DATA[id].plantedOutcome;
-    }, 11000);
 
-    popupTimer = setTimeout(() => {
-      if (currentRun !== runId) return;
-      showRainCalendarPopup();
-    }, 4000);
+    barInterval = setInterval(() => {
+      if (token !== runToken) return;
+      const elapsed = Math.min(totalMs, performance.now() - beganAt);
+      clockEl.textContent = `${(elapsed / 1000).toFixed(1)}s`;
+      barEl.style.width = `${(elapsed / totalMs) * 100}%`;
+    }, 100);
 
-    showClip(0);
-    startMs = performance.now();
+    // 1. First clip (4s): Farmer in thought
+    await playClipForDuration(0, 4, "Farmer in Thought", token);
+    if (token !== runToken) return;
 
-    function tick(now) {
-      if (currentRun !== runId) return;
-      const elapsed = (now - startMs) / 1000;
-      const clamped = Math.min(11, elapsed);
-      clockEl.textContent = `${clamped.toFixed(1)}s`;
-      barEl.style.width = `${(clamped / 11) * 100}%`;
+    // 2. Calendar pops up: Previous week, everyday rain
+    await showCalendarPopup(token);
+    if (token !== runToken) return;
 
-      if (elapsed >= 4 && elapsed < 8 && !videos[1].classList.contains("active-clip")) {
-        showClip(1);
-      } else if (elapsed >= 8 && !videos[2].classList.contains("active-clip")) {
-        showClip(2);
-      }
+    // 3. Second clip (4s): Farmer plants seeds
+    await playClipForDuration(1, 4, "Farmer Plants Seeds", token);
+    if (token !== runToken) return;
 
-      if (elapsed < 11) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        clockEl.textContent = "11.0s";
-        barEl.style.width = "100%";
-      }
-    }
+    // 4. Pop-up showing after a few days
+    await showAfterDaysPopup(token);
+    if (token !== runToken) return;
 
-    rafId = requestAnimationFrame(tick);
+    // 5. Third clip (3s): Sudden drought ruining crops
+    await playClipForDuration(2, 3, "Sudden Drought Ruining Crops", token);
+    if (token !== runToken) return;
+
+    clearAllTimers();
+    hidePopups();
+    unlockScrollGuard();
+
+    clockEl.textContent = "Done";
+    barEl.style.width = "100%";
+    statusEl.textContent = "Done";
+    statusEl.classList.remove("running");
+    statusEl.classList.add("done");
+    resultEl.innerHTML =
+      lastChoice === "wait" ? SIM_DATA[id].waitedOutcome : SIM_DATA[id].plantedOutcome;
   }
 
   function resetSimulation() {
     stop(false);
-    hideRainCalendarPopup();
-    lastChoice = null;
     videos.forEach((v) => {
       v.currentTime = 0;
       v.classList.remove("active-clip");
@@ -304,7 +365,7 @@ function initSimulation(id) {
 
   startBtn.addEventListener("click", startSimulation);
   resetBtn.addEventListener("click", resetSimulation);
-  closePopupBtn.addEventListener("click", hideRainCalendarPopup);
+  closePopupBtn.addEventListener("click", hidePopups);
 
   plantBtn.addEventListener("click", () => {
     lastChoice = "plant";
@@ -321,75 +382,3 @@ function initSimulation(id) {
 
 controllers.ghana = initSimulation("ghana");
 controllers.zimbabwe = initSimulation("zimbabwe");
-
-
-/* =========================================================
-   CHECKPOINT 1 & HARDWARE INSPECTOR
-   ========================================================= */
-const tabButtons = document.querySelectorAll(".tab-btn");
-const proofPanels = document.querySelectorAll(".proof-panel");
-
-function selectProofTab(num) {
-  tabButtons.forEach((btn) => {
-    btn.classList.toggle("active", btn.getAttribute("data-proof") === String(num));
-  });
-  proofPanels.forEach((panel) => {
-    panel.classList.toggle("active", panel.getAttribute("data-panel") === String(num));
-  });
-}
-
-tabButtons.forEach((btn) => {
-  btn.addEventListener("click", () => selectProofTab(btn.getAttribute("data-proof")));
-});
-
-document.getElementById("trustBtn").addEventListener("click", () => {
-  document.getElementById("hardware").scrollIntoView({ behavior: "smooth" });
-});
-
-document.getElementById("skepticBtn").addEventListener("click", () => {
-  selectProofTab(1);
-  document.getElementById("proofSection").scrollIntoView({ behavior: "smooth" });
-});
-
-const specDetails = {
-  micro: {
-    title: "Micro:bit Controller Kit ($19 – $24)",
-    desc: "Coordinates sensor polling, processes local threshold rules, and drives simple field alerts without needing complex software."
-  },
-  solar: {
-    title: "Solar Power Panel ($14.00)",
-    desc: "Keeps the field unit running off-grid with low-power electronics and zero recurring electricity bills."
-  },
-  wind: {
-    title: "Anemometer — Wind Speed ($3.00)",
-    desc: "Measures local gusts so farmers can avoid spraying or applying inputs right before strong winds hit."
-  },
-  lightning: {
-    title: "Lightning Sensor ($3.00)",
-    desc: "Detects nearby storm activity early to warn people working out in open fields."
-  },
-  soil: {
-    title: "DS18B20 Soil Temp/Moisture Probe ($3.00)",
-    desc: "Reads conditions directly in the root zone rather than guessing from coarse regional models."
-  },
-  baro: {
-    title: "BMP280 Barometric Pressure Sensor ($1.50)",
-    desc: "Tracks pressure shifts that signal approaching weather changes."
-  },
-  humid: {
-    title: "DHT11 Air Humidity Sensor ($0.80)",
-    desc: "Monitors ambient moisture near the crop canopy to support timely farm decisions."
-  }
-};
-
-const inspectorBox = document.getElementById("specInspector");
-document.querySelectorAll(".spec-item").forEach((item) => {
-  item.addEventListener("click", () => {
-    document.querySelectorAll(".spec-item").forEach((b) => b.classList.remove("active"));
-    item.classList.add("active");
-    const info = specDetails[item.getAttribute("data-detail")];
-    if (info && inspectorBox) {
-      inspectorBox.innerHTML = `<strong>${info.title}</strong><p>${info.desc}</p>`;
-    }
-  });
-});
