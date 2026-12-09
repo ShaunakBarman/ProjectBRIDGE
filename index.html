@@ -13,7 +13,7 @@
   <div class="scroll-progress" id="scrollProgress"></div>
 
   <header class="site-header">
-    <a href="#hero" class="brand">PROJECT BRIDGE</a>
+    <a href="#sim-ghana" class="brand">PROJECT BRIDGE</a>
     <nav class="nav-links" aria-label="Primary">
       <a href="#sim-ghana">Ghana Sim</a>
       <a href="#sim-zimbabwe">Zimbabwe Sim</a>
@@ -29,84 +29,33 @@
   </header>
 
   <main>
-    <!-- HERO -->
-    <section id="hero" class="band hero-band">
-      <div class="container hero-grid">
-        <div class="reveal">
-          <p class="eyebrow">GEMS Global Innovation Challenge</p>
-          <h1>Bridging the gap between farmers and the weather.</h1>
-          <p class="lead">
-            Hyper-local field sensing, clear guidance, and bank-bundled ~$33 weather units built for the exact ground where crops grow.
-          </p>
-          <div class="hero-actions">
-            <a href="#sim-ghana" class="btn btn-primary">Start Ghana Simulation</a>
-            <a href="#hardware" class="btn btn-ghost">Inspect ~$33 Kit</a>
-          </div>
-        </div>
-
-        <div class="hero-visual reveal" data-parallax="0.1">
-          <div class="telemetry-card">
-            <div class="telemetry-top">
-              <span class="pulse-dot"></span>
-              <span>Field Sensing Overview • 1-Min Cadence</span>
-            </div>
-            <div class="telemetry-metrics">
-              <div class="metric">
-                <span class="metric-label">Root-Zone Moisture</span>
-                <span class="metric-value" data-count="34" data-suffix="%">0%</span>
-              </div>
-              <div class="metric">
-                <span class="metric-label">Sensor Reach</span>
-                <span class="metric-value" data-count="5" data-suffix=" km">0 km</span>
-              </div>
-              <div class="metric">
-                <span class="metric-label">Unit Cost</span>
-                <span class="metric-value" data-prefix="~$33" data-count="33" data-raw="~$33">~$33</span>
-              </div>
-            </div>
-            <p class="telemetry-note">Off-grid solar powered • No smartphone required at the field edge</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SIMULATION 1: NORTHERN GHANA -->
-    <section id="sim-ghana" class="band sim-band">
+    <!-- SIMULATION 1 (FIRST ON PAGE): NORTHERN GHANA -->
+    <section id="sim-ghana" class="band sim-band first-sim">
       <div class="container">
         <div class="section-head reveal">
           <span class="tag tag-accent">Simulation 01 • Northern Ghana</span>
-          <h2>7-Day Forecast &amp; Choice: Early Rain or Sudden Drought?</h2>
+          <h2>Field Weather Simulation: Northern Ghana</h2>
           <p class="sublead">
-            Review the 7-day data and decide whether to plant. Scroll locks while the 3-clip sequence plays.
+            Click Start Simulation in the center to play the video. After 4 seconds, the 7-day heavy rainfall calendar pops up.
           </p>
         </div>
 
         <div class="sim-card reveal" data-sim="ghana">
           <div class="sim-top-bar">
             <div>
-              <h3>Northern Ghana — Deceptive Early Moisture</h3>
-              <p class="sim-sub">Regional outlook shows early showers; no root-zone probe is installed in the field.</p>
+              <h3>Northern Ghana — Rainfall &amp; Field Conditions</h3>
+              <p class="sim-sub">Regional forecast vs. ground reality without a field sensor.</p>
             </div>
             <div class="sim-actions-top">
-              <span class="status-pill" id="ghanaStatus">Awaiting Decision</span>
+              <span class="status-pill" id="ghanaStatus">Idle</span>
               <button type="button" class="btn btn-ghost btn-sm" id="ghanaReset">Reset</button>
-            </div>
-          </div>
-
-          <div class="forecast-grid" id="ghanaForecast"></div>
-
-          <div class="choice-bar">
-            <p><strong>Your Decision:</strong> Plant your seeds now or wait?</p>
-            <div class="choice-buttons">
-              <button type="button" class="btn btn-primary" id="ghanaPlant">🌱 Plant Now</button>
-              <button type="button" class="btn btn-ghost" id="ghanaWait">⏸ Wait</button>
             </div>
           </div>
 
           <div class="video-stage">
             <div class="video-hud">
-              <span id="ghanaActLabel">Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)</span>
-              <span id="ghanaClock">Clip 1 / 3</span>
+              <span id="ghanaActLabel">Press Start Simulation</span>
+              <span id="ghanaClock">0.0s</span>
             </div>
 
             <div class="video-frame">
@@ -115,26 +64,25 @@
               <video id="ghanaVideo3" class="sim-video" src="assets/ghana-3.mp4" playsinline preload="metadata"></video>
 
               <div class="video-placeholder" id="ghanaPlaceholder">
-                <div class="placeholder-act" id="ghanaActTitle">Clip 1 (4s): Thoughtful Farmer</div>
-                <p id="ghanaActDesc">Add <code>ghana-1.mp4</code> (4s), <code>ghana-2.mp4</code> (4s), and <code>ghana-3.mp4</code> (3s) to <code>assets/</code>.</p>
+                <div class="placeholder-act" id="ghanaActTitle">Northern Ghana Field Video</div>
+                <p id="ghanaActDesc">Add <code>ghana-1.mp4</code>, <code>ghana-2.mp4</code>, and <code>ghana-3.mp4</code> to <code>assets/</code>.</p>
               </div>
 
-              <!-- Intermission Pop-Up 1: Calendar (After Clip 1) -->
-              <div class="intermission-modal" id="ghanaPopCalendar" aria-hidden="true">
-                <div class="pop-card">
-                  <div class="pop-header">FIELD CALENDAR</div>
-                  <div class="pop-big">Day 4</div>
-                  <div class="pop-sub" id="ghanaCalCaption">Sowing Seeds Window</div>
-                </div>
-              </div>
+              <!-- Centered Start Button (Hidden once clicked) -->
+              <button type="button" class="center-start-btn" id="ghanaStart">
+                ▶ Start Simulation
+              </button>
 
-              <!-- Intermission Pop-Up 2: After Some Days (After Clip 2) -->
-              <div class="intermission-modal" id="ghanaPopDays" aria-hidden="true">
-                <div class="pop-card pop-card-warn">
-                  <div class="pop-header warn-bg">TIME PASSES</div>
-                  <div class="pop-big">After a Few Days...</div>
-                  <div class="pop-sub">Topsoil moisture begins dropping rapidly</div>
+              <!-- 7-Day Heavy Rainfall Calendar Pop-Up (Appears after 4s) -->
+              <div class="rain-calendar-popup" id="ghanaRainPopup" aria-hidden="true">
+                <div class="rain-pop-top">
+                  <div>
+                    <span class="rain-pop-tag">4s Alert • 7-Day Rainfall Outlook</span>
+                    <h4>7-Day Heavy Rainfall Calendar</h4>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="ghanaClosePopup">Close</button>
                 </div>
+                <div class="rain-days-grid" id="ghanaRainGrid"></div>
               </div>
             </div>
 
@@ -143,50 +91,48 @@
             </div>
           </div>
 
+          <div class="choice-bar" id="ghanaChoiceBar">
+            <p><strong>Decision:</strong> Plant now or wait?</p>
+            <div class="choice-buttons">
+              <button type="button" class="btn btn-primary" id="ghanaPlant">Plant Now</button>
+              <button type="button" class="btn btn-ghost" id="ghanaWait">Wait</button>
+            </div>
+          </div>
+
           <div class="sim-result" id="ghanaResult">
-            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the Ghana sequence, then scroll down to the Zimbabwe simulation.
+            Click <strong>Start Simulation</strong> in the center to begin.
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SIMULATION 2: ZIMBABWE -->
+    <!-- SIMULATION 2 (BELOW GHANA): ZIMBABWE -->
     <section id="sim-zimbabwe" class="band sim-band">
       <div class="container">
         <div class="section-head reveal">
           <span class="tag tag-warn">Simulation 02 • Zimbabwe</span>
-          <h2>7-Day Forecast &amp; Choice: Calm Skies or Sudden Storm?</h2>
+          <h2>Field Weather Simulation: Zimbabwe</h2>
           <p class="sublead">
-            Compare a second field scenario. Scroll locks while the 3-clip sequence plays.
+            Click Start Simulation in the center to play the video. After 4 seconds, the 7-day heavy rainfall calendar pops up.
           </p>
         </div>
 
         <div class="sim-card reveal" data-sim="zimbabwe">
           <div class="sim-top-bar">
             <div>
-              <h3>Zimbabwe — Mild Start Before Heavy Rain</h3>
-              <p class="sim-sub">District forecast looks calm and mild; no local storm or soil sensor is on-site.</p>
+              <h3>Zimbabwe — Rainfall &amp; Field Conditions</h3>
+              <p class="sim-sub">District forecast vs. ground reality without a field sensor.</p>
             </div>
             <div class="sim-actions-top">
-              <span class="status-pill" id="zimbabweStatus">Awaiting Decision</span>
+              <span class="status-pill" id="zimbabweStatus">Idle</span>
               <button type="button" class="btn btn-ghost btn-sm" id="zimbabweReset">Reset</button>
-            </div>
-          </div>
-
-          <div class="forecast-grid" id="zimbabweForecast"></div>
-
-          <div class="choice-bar">
-            <p><strong>Your Decision:</strong> Plant your seeds now or wait?</p>
-            <div class="choice-buttons">
-              <button type="button" class="btn btn-primary" id="zimbabwePlant">🌱 Plant Now</button>
-              <button type="button" class="btn btn-ghost" id="zimbabweWait">⏸ Wait</button>
             </div>
           </div>
 
           <div class="video-stage">
             <div class="video-hud">
-              <span id="zimbabweActLabel">Ready • 3 Clips (4s → Calendar → 4s → Time Skip → 3s)</span>
-              <span id="zimbabweClock">Clip 1 / 3</span>
+              <span id="zimbabweActLabel">Press Start Simulation</span>
+              <span id="zimbabweClock">0.0s</span>
             </div>
 
             <div class="video-frame">
@@ -195,26 +141,25 @@
               <video id="zimbabweVideo3" class="sim-video" src="assets/zimbabwe-3.mp4" playsinline preload="metadata"></video>
 
               <div class="video-placeholder" id="zimbabwePlaceholder">
-                <div class="placeholder-act" id="zimbabweActTitle">Clip 1 (4s): Thoughtful Farmer</div>
-                <p id="zimbabweActDesc">Add <code>zimbabwe-1.mp4</code> (4s), <code>zimbabwe-2.mp4</code> (4s), and <code>zimbabwe-3.mp4</code> (3s) to <code>assets/</code>.</p>
+                <div class="placeholder-act" id="zimbabweActTitle">Zimbabwe Field Video</div>
+                <p id="zimbabweActDesc">Add <code>zimbabwe-1.mp4</code>, <code>zimbabwe-2.mp4</code>, and <code>zimbabwe-3.mp4</code> to <code>assets/</code>.</p>
               </div>
 
-              <!-- Intermission Pop-Up 1: Calendar (After Clip 1) -->
-              <div class="intermission-modal" id="zimbabwePopCalendar" aria-hidden="true">
-                <div class="pop-card">
-                  <div class="pop-header">FIELD CALENDAR</div>
-                  <div class="pop-big">Day 4</div>
-                  <div class="pop-sub" id="zimbabweCalCaption">Sowing Seeds Window</div>
-                </div>
-              </div>
+              <!-- Centered Start Button (Hidden once clicked) -->
+              <button type="button" class="center-start-btn" id="zimbabweStart">
+                ▶ Start Simulation
+              </button>
 
-              <!-- Intermission Pop-Up 2: After Some Days (After Clip 2) -->
-              <div class="intermission-modal" id="zimbabwePopDays" aria-hidden="true">
-                <div class="pop-card pop-card-warn">
-                  <div class="pop-header warn-bg">TIME PASSES</div>
-                  <div class="pop-big">After a Few Days...</div>
-                  <div class="pop-sub">Dark storm clouds gather rapidly overhead</div>
+              <!-- 7-Day Heavy Rainfall Calendar Pop-Up (Appears after 4s) -->
+              <div class="rain-calendar-popup" id="zimbabweRainPopup" aria-hidden="true">
+                <div class="rain-pop-top">
+                  <div>
+                    <span class="rain-pop-tag">4s Alert • 7-Day Rainfall Outlook</span>
+                    <h4>7-Day Heavy Rainfall Calendar</h4>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="zimbabweClosePopup">Close</button>
                 </div>
+                <div class="rain-days-grid" id="zimbabweRainGrid"></div>
               </div>
             </div>
 
@@ -223,8 +168,16 @@
             </div>
           </div>
 
+          <div class="choice-bar" id="zimbabweChoiceBar">
+            <p><strong>Decision:</strong> Plant now or wait?</p>
+            <div class="choice-buttons">
+              <button type="button" class="btn btn-primary" id="zimbabwePlant">Plant Now</button>
+              <button type="button" class="btn btn-ghost" id="zimbabweWait">Wait</button>
+            </div>
+          </div>
+
           <div class="sim-result" id="zimbabweResult">
-            Choose <strong>Plant Now</strong> or <strong>Wait</strong> to run the Zimbabwe sequence.
+            Click <strong>Start Simulation</strong> in the center to begin.
           </div>
         </div>
       </div>
@@ -566,7 +519,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p><strong>Project BRIDGE</strong> • Rigved Sharma, Shaunak Barman, Jiya Rao</p>
-      <a href="#hero" class="back-top">Back to Top ↑</a>
+      <a href="#sim-ghana" class="back-top">Back to Top ↑</a>
     </div>
   </footer>
 
